@@ -3,6 +3,7 @@ import { ShareSheet } from '../share/ShareSheet'
 import type { DeckSummary } from './decksApi'
 import styles from './LibraryPage.module.css'
 import { useDeckList } from './useDecks'
+import { DeckGridSkeleton } from '../../components/Skeleton'
 
 const roleLabel: Record<DeckSummary['role'], string> = {
   owner: 'ของฉัน',
@@ -72,7 +73,7 @@ export function LibraryPage() {
         </Link>
       </div>
 
-      {isLoading && <p role="status">กำลังโหลด…</p>}
+      {isLoading && <DeckGridSkeleton />}
       {isError && (
         <p role="alert" className={styles.error}>
           โหลดคลังการ์ดไม่สำเร็จ{' '}

@@ -7,6 +7,7 @@ import { formatExpiry, inviteUrl, roleText } from '../friends/inviteText'
 import { QrCode } from '../friends/QrCode'
 import { useDeckMembers, useInviteActions, useInvites, useMemberActions } from '../friends/useFriends'
 import styles from './ShareDeckPage.module.css'
+import { FormSkeleton } from '../../components/Skeleton'
 
 const roles: ShareRole[] = ['viewer', 'copier', 'editor']
 const expiryOptions = [
@@ -52,9 +53,9 @@ export function ShareDeckPage() {
 
   if (isLoading)
     return (
-      <p className="container" role="status">
-        กำลังโหลด…
-      </p>
+      <div className="container">
+        <FormSkeleton sections={2} />
+      </div>
     )
   if (!deck || (role && role !== 'owner')) {
     return (

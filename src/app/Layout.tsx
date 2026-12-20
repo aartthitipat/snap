@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Credit } from '../components/Credit'
 import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
@@ -13,9 +13,11 @@ export function Layout() {
   const isDark = theme === 'dark'
   const isLargeText = textSize === 'large'
   const { pathname } = useLocation()
+  const navigation = useNavigation()
 
   return (
     <>
+      {navigation.state !== 'idle' && <div className={styles.routeProgress} aria-hidden="true" />}
       <a className={styles.skipLink} href="#main">
         ข้ามไปที่เนื้อหา
       </a>

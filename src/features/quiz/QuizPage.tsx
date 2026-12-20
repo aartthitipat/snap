@@ -9,6 +9,7 @@ import { saveQuizResult, type QuizMode } from './quizApi'
 import { seededRandom, type QuizCard } from './quizEngine'
 import { ChoiceQuiz, MatchingQuiz, TrueFalseQuiz, TypingQuiz, type ModeProps } from './QuizModes'
 import styles from './QuizPage.module.css'
+import { StudyCardSkeleton } from '../../components/Skeleton'
 
 const modes: { key: QuizMode; label: string; component: (props: ModeProps) => React.ReactNode }[] = [
   { key: 'choice', label: 'เลือกตอบ', component: ChoiceQuiz },
@@ -35,7 +36,7 @@ function DeckQuiz({ deckId }: { deckId: string }) {
   )
   const random = useMemo(() => seededRandom(seed + round), [seed, round])
 
-  if (isLoading) return <p role="status">กำลังโหลดการ์ด…</p>
+  if (isLoading) return <StudyCardSkeleton />
   if (isError || !deck) {
     return (
       <div className="card">

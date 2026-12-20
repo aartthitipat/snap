@@ -7,6 +7,7 @@ import { acceptInvite, previewInvite } from '../friends/friendsApi'
 import { acceptResultText, inviteProblemText, isInviteToken, roleText } from '../friends/inviteText'
 import styles from './InvitePage.module.css'
 import { Credit } from '../../components/Credit'
+import { Bone, SkeletonRegion } from '../../components/Skeleton'
 
 export function InvitePage() {
   const { token } = useParams()
@@ -48,11 +49,19 @@ export function InvitePage() {
         <Logo />
       </div>
       <section className={`card ${styles.card}`} aria-labelledby="invite-title" aria-busy={preview.isLoading}>
-        {!info && !problem && (
-          <div role={preview.isError ? undefined : 'status'}>
-            <h1 id="invite-title">{preview.isError ? 'เปิดลิงก์ไม่สำเร็จ' : 'กำลังเปิดลิงก์…'}</h1>
-          </div>
+        {!info && !problem && !preview.isError && (
+          <SkeletonRegion label="กำลังเปิดลิงก์…" className={styles.skeleton}>
+            <h1 id="invite-title" className="visually-hidden">
+              กำลังเปิดลิงก์…
+            </h1>
+            <Bone width="45%" height="14px" />
+            <Bone width="75%" height="32px" />
+            <Bone width="30%" height="14px" />
+            <Bone height="56px" radius="12px" />
+            <Bone width="180px" height="44px" radius="var(--radius-control)" />
+          </SkeletonRegion>
         )}
+        {preview.isError && <h1 id="invite-title">เปิดลิงก์ไม่สำเร็จ</h1>}
         {preview.isError && (
           <p role="alert" className={styles.error}>
             ตรวจการเชื่อมต่อแล้วลองใหม่

@@ -1,0 +1,191 @@
+.bone {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-muted) 20%,
+    color-mix(in srgb, var(--color-border) 70%, var(--color-surface)) 40%,
+    var(--color-surface-muted) 60%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+    background: var(--color-surface-muted);
+  }
+}
+
+.region {
+  animation: skeleton-in 0.3s ease both 0.12s;
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 2 * var(--gap)) / 3)), 1fr));
+  gap: var(--gap);
+}
+
+.deckCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cover {
+  --card-pad: clamp(16px, calc(0.6rem + 1.2vw), 26px);
+  margin: calc(-1 * var(--card-pad));
+  margin-bottom: 4px;
+  width: calc(100% + 2 * var(--card-pad)) !important;
+  max-width: none;
+}
+
+.split {
+  display: flex;
+  gap: 8px;
+}
+
+.split > * {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto !important;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: var(--gap);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  max-width: 960px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(16px, calc(0.8rem + 1.4vw), 28px);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.study {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.studyCard {
+  position: relative;
+  min-height: clamp(280px, calc(180px + 18vw), 440px);
+  border-radius: calc(var(--radius) + 6px);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.chip {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+}
+
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.forms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shellHeader {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: var(--pad);
+}
+
+.shellInner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-block: 12px;
+}
+
+.shellNav {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+}

@@ -3,6 +3,7 @@ import { useDueCounts } from '../study/useStudy'
 import { DEFAULT_DECK_PREFERENCES, useAllDeckPreferences } from './deckPreferences'
 import styles from './DeckPicker.module.css'
 import { useDeckList } from './useDecks'
+import { ListSkeleton } from '../../components/Skeleton'
 
 type DeckPickerProps = {
   hrefFor: (deckId: string) => string
@@ -15,7 +16,7 @@ export function DeckPicker({ hrefFor, actionLabel, showDue = false }: DeckPicker
   const { data: dueCounts } = useDueCounts()
   const { data: preferences } = useAllDeckPreferences()
 
-  if (isLoading) return <p role="status">กำลังโหลดชุดการ์ด…</p>
+  if (isLoading) return <ListSkeleton rows={3} label="กำลังโหลดชุดการ์ด…" />
   if (!decks || decks.length === 0) {
     return (
       <div className={`card ${styles.empty}`}>

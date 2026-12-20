@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { AppShellSkeleton } from '../../components/Skeleton'
 import { useAuth } from './authContext'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -9,13 +10,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (!isSupabaseConfigured) return children
 
-  if (isLoading) {
-    return (
-      <p role="status" className="container">
-        กำลังตรวจสอบการเข้าสู่ระบบ…
-      </p>
-    )
-  }
+  if (isLoading) return <AppShellSkeleton />
 
   if (!user) {
     const from = `${location.pathname}${location.search}`

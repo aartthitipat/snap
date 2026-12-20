@@ -9,6 +9,7 @@ import { updateDisplayName, type Friend } from './friendsApi'
 import { formatExpiry, friendRequestText, inviteUrl } from './inviteText'
 import { QrCode } from './QrCode'
 import { useFriendActions, useFriendList, useInviteActions } from './useFriends'
+import { ListSkeleton } from '../../components/Skeleton'
 
 const friendCodeSchema = z
   .string()
@@ -258,7 +259,7 @@ export function FriendsPage() {
         </div>
 
         <div className={styles.main}>
-          {isLoading && <p role="status">กำลังโหลดรายชื่อเพื่อน…</p>}
+          {isLoading && <ListSkeleton rows={3} label="กำลังโหลดรายชื่อเพื่อน…" />}
           {isError && (
             <p role="alert" className={styles.error}>
               โหลดรายชื่อเพื่อนไม่สำเร็จ{' '}

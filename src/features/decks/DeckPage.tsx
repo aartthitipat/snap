@@ -9,6 +9,7 @@ import styles from './DeckPage.module.css'
 import type { Card } from './decksApi'
 import { cardSchema } from './deckSchemas'
 import { deckKeys, useDeck, useDeckMutations, useDeckRole } from './useDecks'
+import { DeckPageSkeleton } from '../../components/Skeleton'
 
 function CardRow({
   card,
@@ -138,12 +139,7 @@ export function DeckPage() {
   const [message, setMessage] = useState('')
   const isNew = searchParams.get('new') === '1'
 
-  if (isLoading)
-    return (
-      <p className="container" role="status">
-        กำลังโหลดชุดการ์ด…
-      </p>
-    )
+  if (isLoading) return <DeckPageSkeleton />
   if (isError || !deck) {
     return (
       <section className="container card">

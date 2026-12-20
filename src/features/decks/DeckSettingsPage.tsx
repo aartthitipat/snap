@@ -17,6 +17,7 @@ import { DECK_DESCRIPTION_MAX, deckSettingsSchema } from './deckSchemas'
 import styles from './DeckSettingsPage.module.css'
 import { deckKeys, useDeck, useDeckMutations, useDeckRole } from './useDecks'
 import type { Deck } from './decksApi'
+import { FormSkeleton } from '../../components/Skeleton'
 
 type Notice = { kind: 'ok' | 'error'; text: string } | null
 
@@ -150,7 +151,7 @@ function StudySection({ deckId }: { deckId: string }) {
     }
   }
 
-  if (isLoading) return <p role="status">กำลังโหลดการตั้งค่า…</p>
+  if (isLoading) return <FormSkeleton sections={1} />
 
   const radio = (name: keyof DeckPreferences, value: string, label: string, detail?: string) => (
     <label className={styles.option}>
@@ -240,9 +241,9 @@ export function DeckSettingsPage() {
 
   if (isLoading)
     return (
-      <p className="container" role="status">
-        กำลังโหลด…
-      </p>
+      <div className="container">
+        <FormSkeleton sections={2} />
+      </div>
     )
   if (isError || !deck) {
     return (

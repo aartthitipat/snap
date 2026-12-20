@@ -12,6 +12,7 @@ import styles from './StudyPage.module.css'
 import { StudySession } from './StudySession'
 import { StudyStatsPanel } from './StudyStatsPanel'
 import { studyKeys, useStudySet } from './useStudy'
+import { StudyCardSkeleton } from '../../components/Skeleton'
 
 function DeckStudy({ deckId }: { deckId: string }) {
   const queryClient = useQueryClient()
@@ -28,7 +29,7 @@ function DeckStudy({ deckId }: { deckId: string }) {
     void queryClient.invalidateQueries({ queryKey: studyKeys.stats })
   }, [queryClient])
 
-  if (isLoading || isLoadingPreferences) return <p role="status">กำลังโหลดการ์ด…</p>
+  if (isLoading || isLoadingPreferences) return <StudyCardSkeleton />
   if (isError || !data) {
     return (
       <div className="card">

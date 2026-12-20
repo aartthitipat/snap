@@ -7,6 +7,7 @@ import { translateAuthError } from './authErrors'
 import { firstIssue, newPasswordSchema } from './authSchemas'
 import styles from './ResetPasswordPage.module.css'
 import { Credit } from '../../components/Credit'
+import { Bone, SkeletonRegion } from '../../components/Skeleton'
 
 export function ResetPasswordPage() {
   const { user, isLoading } = useAuth()
@@ -35,7 +36,13 @@ export function ResetPasswordPage() {
       <Logo />
       <section className={`card ${styles.box}`} aria-labelledby="reset-title">
         <h1 id="reset-title">ตั้งรหัสผ่านใหม่</h1>
-        {isLoading && <p role="status">กำลังตรวจสอบลิงก์…</p>}
+        {isLoading && (
+          <SkeletonRegion label="กำลังตรวจสอบลิงก์…" className={styles.skeleton}>
+            <Bone height="48px" radius="12px" />
+            <Bone height="48px" radius="12px" />
+            <Bone height="44px" radius="var(--radius-control)" />
+          </SkeletonRegion>
+        )}
         {!isLoading && !user && (
           <p role="alert" className={styles.error}>
             ลิงก์นี้หมดอายุหรือใช้ไปแล้ว <Link to="/login">ขอลิงก์ใหม่</Link>

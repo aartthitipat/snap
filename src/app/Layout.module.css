@@ -127,3 +127,26 @@
     white-space: nowrap;
   }
 }
+
+.routeProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-sun), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: route-progress 1s ease-in-out infinite;
+}
+
+@keyframes route-progress {
+  from {
+    background-position: -50% 0;
+  }
+
+  to {
+    background-position: 150% 0;
+  }
+}
