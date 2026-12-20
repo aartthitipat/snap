@@ -1,0 +1,55 @@
+import { Link } from 'react-router'
+import { useDueCounts } from '../study/useStudy'
+import styles from './DeckPicker.module.css'
+import { useDeckList } from './useDecks'
+
+type DeckPickerProps = {
+  hrefFor: (deckId: string) => string
+  actionLabel: string
+  showDue?: boolean
+}
+
+export function DeckPicker({ hrefFor, actionLabel, showDue = false }: DeckPickerProps) {
+  const { data: decks, isLoading } = useDeckList()
+  const { data: dueCounts } = useDueCounts()
+
+  if (isLoading) return <p role="status">กำลังโหลดชุดการ์ด…</p>
+  if (!decks || decks.length === 0) {
+    return (
+      <div className={`card ${styles.empty}`}>
+        <p>ยังไม่มีชุดการ์ด สร้างชุดแรกจากรูปก่อนนะ</p>
+        <Link className="button" data-variant="primary" to="/scan">
+          สร้างชุดการ์ด
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <ul className={styles.list}>
+      {decks.map((deck) => {
+        const due = dueCounts?.get(deck.id)
+        const dueTotal = (due?.due_count ?? 0) + Math.min(due?.new_count ?? deck.cardCount, 20)
+        return (
+          <li key={deck.id} className={styles.item}>
+            <div className={styles.text}>
+              <span className={styles.title}>{deck.title}</span>
+              <span className={styles.meta}>
+                {deck.subject || 'ทั่วไป'} · {deck.cardCount} ใบ
+                {showDue && due && ` · ถึงรอบ ${due.due_count} · ใหม่ ${due.new_count}`}
+              </span>
+            </div>
+            {showDue && dueTotal > 0 && <span className={styles.badge}>{dueTotal}</span>}
+            <Link
+              className="button"
+              data-variant={showDue && dueTotal > 0 ? 'primary' : undefined}
+              to={hrefFor(deck.id)}
+            >
+              {actionLabel}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

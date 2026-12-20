@@ -1,0 +1,37 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--gap);
+}
+
+.lead {
+  color: var(--color-ink-muted);
+  font-size: var(--fs-lead);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.badge {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-sun-soft);
+  color: var(--color-sun-ink);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-ink-soft);
+}

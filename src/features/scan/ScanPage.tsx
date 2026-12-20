@@ -1,0 +1,359 @@
+import { useEffect, useId, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { Icon } from '../../components/Icon'
+import { ACCEPTED_IMAGE_TYPES, splitAcceptedImages } from '../../lib/image'
+import { firstIssue } from '../auth/authSchemas'
+import { newDeckSchema } from '../decks/deckSchemas'
+import { useDeckMutations } from '../decks/useDecks'
+import { recognizeImage, type OcrProgress } from './ocr'
+import { prepareImage } from './prepareImage'
+import styles from './ScanPage.module.css'
+import { splitLinesIntoCards, type DraftCard, type SplitMode } from './splitCards'
+import { describeSaveError } from '../../lib/dbErrors'
+
+type Picked = { key: string; file: File; url: string }
+
+type ReadingState = { index: number; total: number; progress: OcrProgress } | null
+
+export function ScanPage() {
+  const inputId = useId()
+  const navigate = useNavigate()
+  const { createDeck } = useDeckMutations()
+
+  const [picked, setPicked] = useState<Picked[]>([])
+  const [problems, setProblems] = useState<string[]>([])
+  const [isDragging, setIsDragging] = useState(false)
+  const [reading, setReading] = useState<ReadingState>(null)
+  const [text, setText] = useState('')
+  const [confidence, setConfidence] = useState<number | null>(null)
+  const [unclearWords, setUnclearWords] = useState<string[]>([])
+  const [splitMode, setSplitMode] = useState<SplitMode>('separator')
+  const [cards, setCards] = useState<DraftCard[]>([])
+  const [skipped, setSkipped] = useState<string[]>([])
+  const [title, setTitle] = useState('')
+  const [subject, setSubject] = useState('')
+  const [saveError, setSaveError] = useState('')
+
+  useEffect(() => () => picked.forEach((item) => URL.revokeObjectURL(item.url)), [picked])
+
+  function takeFiles(fileList: FileList | null) {
+    if (!fileList) return
+    const { accepted, problems: found } = splitAcceptedImages(Array.from(fileList))
+    setProblems(found)
+    setPicked(
+      (accepted as File[]).map((file, index) => ({
+        key: `${file.name}-${file.size}-${index}`,
+        file,
+        url: URL.createObjectURL(file),
+      })),
+    )
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault()
+    setIsDragging(false)
+    takeFiles(event.dataTransfer.files)
+  }
+
+  function splitNow(sourceText: string, mode: SplitMode) {
+    const result = splitLinesIntoCards(sourceText, mode)
+    setCards(result.cards)
+    setSkipped(result.skipped)
+  }
+
+  async function readImages() {
+    const pages: string[] = []
+    const confidences: number[] = []
+    const unclear = new Set<string>()
+    const found: string[] = []
+
+    for (const [index, item] of picked.entries()) {
+      try {
+        setReading({ index, total: picked.length, progress: { stage: 'กำลังเตรียมรูป', ratio: 0 } })
+        const prepared = await prepareImage(item.file)
+        const result = await recognizeImage(prepared, (progress) =>
+          setReading({ index, total: picked.length, progress }),
+        )
+        pages.push(result.text)
+        confidences.push(result.confidence)
+        result.unclearWords.forEach((word) => unclear.add(word))
+      } catch (error) {
+        found.push(
+          error instanceof Error && error.message.includes(':')
+            ? error.message
+            : `${item.file.name}: อ่านรูปนี้ไม่สำเร็จ`,
+        )
+      }
+    }
+
+    setReading(null)
+    setProblems(found)
+    const combined = pages.filter(Boolean).join('\n\n')
+    setText(combined)
+    setConfidence(
+      confidences.length ? Math.round(confidences.reduce((a, b) => a + b, 0) / confidences.length) : null,
+    )
+    setUnclearWords(Array.from(unclear).slice(0, 12))
+    splitNow(combined, splitMode)
+    if (!title && combined) setTitle(combined.split('\n')[0]?.slice(0, 80) ?? '')
+  }
+
+  function changeMode(event: ChangeEvent<HTMLInputElement>) {
+    const mode = event.target.value as SplitMode
+    setSplitMode(mode)
+    splitNow(text, mode)
+  }
+
+  function updateCard(index: number, side: keyof DraftCard, value: string) {
+    setCards((current) => current.map((card, i) => (i === index ? { ...card, [side]: value } : card)))
+  }
+
+  function removeCard(index: number) {
+    setCards((current) => current.filter((_, i) => i !== index))
+  }
+
+  function swapSides() {
+    setCards((current) => current.map((card) => ({ front: card.back, back: card.front })))
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaveError('')
+    const parsed = newDeckSchema.safeParse({ title, subject, cards })
+    if (!parsed.success) return setSaveError(firstIssue(parsed.error))
+    try {
+      const deckId = await createDeck.mutateAsync(parsed.data)
+      navigate(`/decks/${deckId}`)
+    } catch (error) {
+      setSaveError(describeSaveError(error, 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'))
+    }
+  }
+
+  const isReading = reading !== null
+  const readingPercent = reading ? Math.round(reading.progress.ratio * 100) : 0
+
+  return (
+    <section className="container" aria-labelledby="scan-title">
+      <div className={styles.head}>
+        <h1 id="scan-title">สร้างแฟลชการ์ดจากรูป</h1>
+        <p className={styles.lead}>ถ่ายรูปชีทหรือสไลด์ แล้วให้ระบบอ่านข้อความ หรือพิมพ์ / วางข้อความเองในช่องตรงกลางก็ได้</p>
+      </div>
+
+      <div className={styles.columns}>
+        <div className={`card ${styles.panel}`}>
+          <h2>1. รูปต้นฉบับ</h2>
+          <label
+            htmlFor={inputId}
+            className={styles.dropzone}
+            data-dragging={isDragging}
+            onDragOver={(event) => {
+              event.preventDefault()
+              setIsDragging(true)
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={handleDrop}
+          >
+            <Icon name="upload" size={36} />
+            <span>ลากรูปมาวาง หรือคลิกเพื่อเลือกไฟล์ / ถ่ายรูป</span>
+            <span className={styles.small}>JPG, PNG, WebP · ไม่เกิน 10 MB · สูงสุด 10 รูป</span>
+          </label>
+          <input
+            id={inputId}
+            className="visually-hidden"
+            type="file"
+            accept={ACCEPTED_IMAGE_TYPES.join(',')}
+            multiple
+            onChange={(event) => takeFiles(event.target.files)}
+          />
+          {problems.length > 0 && (
+            <ul role="alert" className={styles.problems}>
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          )}
+          {picked.length > 0 && (
+            <>
+              <ul className={styles.thumbs} aria-label="รูปที่เลือก">
+                {picked.map((item) => (
+                  <li key={item.key}>
+                    <img src={item.url} alt={item.file.name} />
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="button"
+                data-variant="primary"
+                disabled={isReading}
+                onClick={() => void readImages()}
+              >
+                {isReading ? 'กำลังอ่าน…' : `อ่านข้อความจาก ${picked.length} รูป`}
+              </button>
+            </>
+          )}
+          {reading && (
+            <div role="status" className={styles.progressBox}>
+              <span>
+                รูปที่ {reading.index + 1}/{reading.total} · {reading.progress.stage} {readingPercent}%
+              </span>
+              <progress max={100} value={readingPercent} className={styles.progress} />
+              <span className={styles.small}>ครั้งแรกต้องโหลดตัวอ่านภาษาไทยก่อน อาจใช้เวลาสักครู่</span>
+            </div>
+          )}
+          <p className={styles.small}>รูปถูกอ่านในเครื่องของคุณเท่านั้น ไม่ได้อัปโหลดขึ้นเซิร์ฟเวอร์</p>
+        </div>
+
+        <div className={`card ${styles.panel}`}>
+          <div className={styles.panelHead}>
+            <h2>2. ข้อความ</h2>
+            {confidence !== null && (
+              <span className={styles.badge} data-good={confidence >= 80}>
+                ความมั่นใจ {confidence}%
+              </span>
+            )}
+          </div>
+          <label className="field">
+            ตรวจและแก้ข้อความได้ที่นี่ (บรรทัดละ 1 การ์ด)
+            <textarea
+              className={`input ${styles.textarea}`}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={'ไมโทคอนเดรีย – สร้างพลังงาน ATP\nไรโบโซม – สังเคราะห์โปรตีน'}
+              rows={12}
+            />
+          </label>
+          {unclearWords.length > 0 && (
+            <div className={styles.unclear} role="note">
+              <strong>คำที่อ่านไม่ชัด ลองตรวจดู:</strong>
+              <ul>
+                {unclearWords.map((word) => (
+                  <li key={word}>{word}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <fieldset className={styles.modes}>
+            <legend>แยกหน้า–หลังการ์ดด้วย</legend>
+            <label data-checked={splitMode === 'separator'}>
+              <input
+                type="radio"
+                name="mode"
+                value="separator"
+                checked={splitMode === 'separator'}
+                onChange={changeMode}
+              />
+              เครื่องหมาย – : =
+            </label>
+            <label data-checked={splitMode === 'pairs'}>
+              <input
+                type="radio"
+                name="mode"
+                value="pairs"
+                checked={splitMode === 'pairs'}
+                onChange={changeMode}
+              />
+              บรรทัดคู่ (หน้า / หลัง)
+            </label>
+          </fieldset>
+          <button
+            type="button"
+            className="button"
+            onClick={() => splitNow(text, splitMode)}
+            disabled={!text.trim()}
+          >
+            แยกเป็นการ์ดใหม่
+          </button>
+        </div>
+
+        <form className={`card ${styles.panel}`} onSubmit={(event) => void save(event)} noValidate>
+          <div className={styles.panelHead}>
+            <h2>
+              3. การ์ดที่ได้ <span className={styles.count}>({cards.length})</span>
+            </h2>
+            <button type="button" className="button" onClick={swapSides} disabled={cards.length === 0}>
+              สลับหน้า–หลัง
+            </button>
+          </div>
+          <label className="field">
+            ชื่อชุดการ์ด
+            <input
+              className="input"
+              value={title}
+              maxLength={120}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            วิชา (ไม่ใส่ก็ได้)
+            <input
+              className="input"
+              value={subject}
+              maxLength={40}
+              onChange={(event) => setSubject(event.target.value)}
+            />
+          </label>
+
+          {skipped.length > 0 && (
+            <p className={styles.small}>
+              ข้าม {skipped.length} บรรทัดที่ไม่มีเครื่องหมายแยก เช่น “{skipped[0]}”
+            </p>
+          )}
+
+          <ol className={styles.cardList}>
+            {cards.map((card, index) => (
+              <li key={index} className={styles.cardItem}>
+                <span className={styles.cardNumber} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className={styles.cardFields}>
+                  <label>
+                    <span className="visually-hidden">ด้านหน้าการ์ดที่ {index + 1}</span>
+                    <input
+                      className={`input ${styles.front}`}
+                      value={card.front}
+                      maxLength={1000}
+                      onChange={(event) => updateCard(index, 'front', event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span className="visually-hidden">ด้านหลังการ์ดที่ {index + 1}</span>
+                    <input
+                      className="input"
+                      value={card.back}
+                      maxLength={1000}
+                      onChange={(event) => updateCard(index, 'back', event.target.value)}
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  className={styles.remove}
+                  aria-label={`ลบการ์ดที่ ${index + 1}`}
+                  onClick={() => removeCard(index)}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="button"
+            onClick={() => setCards((current) => [...current, { front: '', back: '' }])}
+          >
+            + เพิ่มการ์ดเอง
+          </button>
+          <button type="submit" className="button" data-variant="primary" disabled={createDeck.isPending}>
+            {createDeck.isPending ? 'กำลังบันทึก…' : 'บันทึกชุดการ์ด'}
+          </button>
+          {saveError && (
+            <p role="alert" className={styles.problems}>
+              {saveError}
+            </p>
+          )}
+        </form>
+      </div>
+    </section>
+  )
+}

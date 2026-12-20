@@ -1,0 +1,63 @@
+import { NavLink, Outlet } from 'react-router'
+import { Icon } from '../components/Icon'
+import { Logo } from '../components/Logo'
+import { AccountMenu } from '../features/auth/AccountMenu'
+import { isSupabaseConfigured } from '../lib/supabase'
+import { usePreferences } from '../lib/preferences'
+import { navItems } from './navItems'
+import styles from './Layout.module.css'
+
+export function Layout() {
+  const { theme, textSize, toggleTheme, toggleTextSize } = usePreferences()
+  const isDark = theme === 'dark'
+  const isLargeText = textSize === 'large'
+
+  return (
+    <>
+      <a className={styles.skipLink} href="#main">
+        ข้ามไปที่เนื้อหา
+      </a>
+      <header className={styles.header}>
+        <div className={`container ${styles.headerInner}`}>
+          <Logo />
+          <nav aria-label="เมนูหลัก" className={styles.nav}>
+            {navItems.map((item) => (
+              <NavLink key={item.to} to={item.to} className={styles.navLink}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className={styles.tools}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-pressed={isLargeText}
+              aria-label="ขยายตัวอักษร"
+              onClick={toggleTextSize}
+            >
+              <span className={styles.textSizeGlyph}>Aa</span>
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-pressed={isDark}
+              aria-label="โหมดมืด"
+              onClick={toggleTheme}
+            >
+              <Icon name={isDark ? 'sun' : 'moon'} />
+            </button>
+            <AccountMenu />
+          </div>
+        </div>
+      </header>
+      {!isSupabaseConfigured && (
+        <p role="status" className={`container ${styles.notice}`}>
+          ยังไม่ได้ตั้งค่า Supabase ใส่ค่าใน <code>.env.local</code> ตาม README ก่อนใช้ login
+        </p>
+      )}
+      <main id="main" className={styles.main}>
+        <Outlet />
+      </main>
+    </>
+  )
+}

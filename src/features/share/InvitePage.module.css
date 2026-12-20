@@ -1,0 +1,63 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: clamp(16px, calc(2vw + 8px), 40px);
+}
+
+.brand {
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: min(100%, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card h1 {
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+
+.meta {
+  color: var(--color-ink-muted);
+}
+
+.role {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  font-size: var(--fs-small);
+}
+
+.notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--color-sun-soft);
+  color: var(--color-sun-ink);
+}
+
+.error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--color-bad-soft);
+  color: var(--color-bad-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
