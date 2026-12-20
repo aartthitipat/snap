@@ -123,7 +123,7 @@ export function ScanPage() {
     if (!parsed.success) return setSaveError(firstIssue(parsed.error))
     try {
       const deckId = await createDeck.mutateAsync(parsed.data)
-      navigate(`/decks/${deckId}`)
+      navigate(`/decks/${deckId}?new=1`)
     } catch (error) {
       setSaveError(describeSaveError(error, 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'))
     }

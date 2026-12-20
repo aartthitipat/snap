@@ -1,5 +1,6 @@
 import { requireSupabase } from '../../lib/requireSupabase'
-import type { CardInput, NewDeck } from './deckSchemas'
+import { toDeckColor, type DeckColor } from './deckColors'
+import type { CardInput, DeckSettings, NewDeck } from './deckSchemas'
 
 export type DeckRole = 'owner' | 'viewer' | 'copier' | 'editor'
 
@@ -7,6 +8,8 @@ export type DeckSummary = {
   id: string
   title: string
   subject: string | null
+  description: string | null
+  color: DeckColor
   ownerId: string
   updatedAt: string
   cardCount: number
@@ -26,6 +29,8 @@ export type Deck = {
   id: string
   title: string
   subject: string | null
+  description: string | null
+  color: DeckColor
   ownerId: string
   cards: Card[]
 }
@@ -34,6 +39,8 @@ type DeckRow = {
   id: string
   title: string
   subject: string | null
+  description: string | null
+  color: string
   owner_id: string
   updated_at: string
   cards: { count: number }[]
@@ -60,7 +67,7 @@ export async function listDecks(userId: string): Promise<DeckSummary[]> {
   const [decks, memberships] = await Promise.all([
     client
       .from('decks')
-      .select('id, title, subject, owner_id, updated_at, cards(count)')
+      .select('id, title, subject, description, color, owner_id, updated_at, cards(count)')
       .order('updated_at', { ascending: false })
       .returns<DeckRow[]>(),
     client
@@ -86,6 +93,8 @@ export async function listDecks(userId: string): Promise<DeckSummary[]> {
     id: row.id,
     title: row.title,
     subject: row.subject,
+    description: row.description,
+    color: toDeckColor(row.color),
     ownerId: row.owner_id,
     updatedAt: row.updated_at,
     cardCount: row.cards[0]?.count ?? 0,
@@ -97,15 +106,25 @@ export async function listDecks(userId: string): Promise<DeckSummary[]> {
 export async function getDeck(deckId: string): Promise<Deck> {
   const { data, error } = await requireSupabase()
     .from('decks')
-    .select('id, title, subject, owner_id, cards(id, deck_id, front, back, position)')
+    .select('id, title, subject, description, color, owner_id, cards(id, deck_id, front, back, position)')
     .eq('id', deckId)
     .order('position', { referencedTable: 'cards', ascending: true })
-    .single<{ id: string; title: string; subject: string | null; owner_id: string; cards: CardRow[] }>()
+    .single<{
+      id: string
+      title: string
+      subject: string | null
+      description: string | null
+      color: string
+      owner_id: string
+      cards: CardRow[]
+    }>()
   if (error) throw error
   return {
     id: data.id,
     title: data.title,
     subject: data.subject,
+    description: data.description,
+    color: toDeckColor(data.color),
     ownerId: data.owner_id,
     cards: data.cards.map(toCard),
   }
@@ -121,10 +140,15 @@ export async function createDeck(deck: NewDeck): Promise<string> {
   return data as string
 }
 
-export async function updateDeckDetails(deckId: string, details: { title: string; subject: string }) {
+export async function updateDeckDetails(deckId: string, details: DeckSettings) {
   const { error } = await requireSupabase()
     .from('decks')
-    .update({ title: details.title, subject: details.subject || null })
+    .update({
+      title: details.title,
+      subject: details.subject || null,
+      description: details.description || null,
+      color: details.color,
+    })
     .eq('id', deckId)
   if (error) throw error
 }
@@ -147,6 +171,16 @@ export async function updateCard(cardId: string, card: CardInput) {
     .update({ front: card.front, back: card.back })
     .eq('id', cardId)
   if (error) throw error
+}
+
+export async function moveCard(first: Card, second: Card) {
+  const client = requireSupabase()
+  const updates = await Promise.all([
+    client.from('cards').update({ position: second.position }).eq('id', first.id),
+    client.from('cards').update({ position: first.position }).eq('id', second.id),
+  ])
+  const failed = updates.find((result) => result.error)
+  if (failed?.error) throw failed.error
 }
 
 export async function deleteCard(cardId: string) {

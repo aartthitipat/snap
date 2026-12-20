@@ -57,4 +57,24 @@ describe('StudySession', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('บันทึกผลไม่สำเร็จ')
     expect(screen.getByText('สร้างพลังงาน ATP')).toBeInTheDocument()
   })
+
+  it('asks the back of the card when the deck is set to reverse', () => {
+    render(
+      <StudySession
+        title="ชีวะ"
+        cards={cards.slice(0, 1)}
+        initialReviews={new Map()}
+        onRate={vi.fn()}
+        now={fixedNow}
+        preferences={{
+          newPerSession: 20,
+          newOrder: 'ordered',
+          direction: 'back',
+          retention: 0.9,
+          autoSpeak: false,
+        }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /คำถาม: สร้างพลังงาน ATP/ })).toBeInTheDocument()
+  })
 })

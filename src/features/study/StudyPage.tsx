@@ -2,7 +2,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Grade } from 'ts-fsrs'
+import { useDeckPreferences } from '../decks/deckPreferences'
 import { DeckPicker } from '../decks/DeckPicker'
+import { useDeckRole } from '../decks/useDecks'
+import { ShareSheet } from '../share/ShareSheet'
 import type { ReviewRow } from './scheduler'
 import { saveReview } from './studyApi'
 import styles from './StudyPage.module.css'
@@ -13,6 +16,8 @@ import { studyKeys, useStudySet } from './useStudy'
 function DeckStudy({ deckId }: { deckId: string }) {
   const queryClient = useQueryClient()
   const { data, isLoading, isError } = useStudySet(deckId)
+  const { preferences, isLoading: isLoadingPreferences } = useDeckPreferences(deckId)
+  const { data: role } = useDeckRole(deckId)
 
   const handleRate = useCallback(
     (row: ReviewRow, rating: Grade, isExisting: boolean) => saveReview(row, rating, isExisting),
@@ -23,7 +28,7 @@ function DeckStudy({ deckId }: { deckId: string }) {
     void queryClient.invalidateQueries({ queryKey: studyKeys.stats })
   }, [queryClient])
 
-  if (isLoading) return <p role="status">กำลังโหลดการ์ด…</p>
+  if (isLoading || isLoadingPreferences) return <p role="status">กำลังโหลดการ์ด…</p>
   if (isError || !data) {
     return (
       <div className="card">
@@ -37,7 +42,8 @@ function DeckStudy({ deckId }: { deckId: string }) {
     <>
       <div className={styles.head}>
         <p className={styles.meta}>
-          <Link to={`/decks/${data.deckId}`}>ดูการ์ดทั้งหมด</Link> · {data.cards.length} ใบ
+          <Link to={`/decks/${data.deckId}`}>ดูการ์ดทั้งหมด</Link> · {data.cards.length} ใบ ·{' '}
+          <Link to={`/decks/${data.deckId}/settings`}>ตั้งค่าการทบทวน</Link>
         </p>
         <h1 id="study-title">{data.title}</h1>
       </div>
@@ -48,6 +54,17 @@ function DeckStudy({ deckId }: { deckId: string }) {
         initialReviews={data.reviews}
         onRate={handleRate}
         onFinish={handleFinish}
+        preferences={preferences}
+        doneExtra={
+          <div className={styles.doneActions}>
+            {role === 'owner' && (
+              <ShareSheet deckId={data.deckId} deckTitle={data.title} label="แชร์ชุดนี้ให้เพื่อน" />
+            )}
+            <Link className="button" to={`/quiz/${data.deckId}`}>
+              ทำแบบทดสอบต่อ
+            </Link>
+          </div>
+        }
       />
     </>
   )

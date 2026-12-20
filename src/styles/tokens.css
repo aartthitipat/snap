@@ -82,3 +82,63 @@
 
   color-scheme: dark;
 }
+
+:root {
+  --deck-indigo-bg: #e3e7ff;
+  --deck-indigo-ink: #2233a8;
+  --deck-sun-bg: #ffecc2;
+  --deck-sun-ink: #7a4e00;
+  --deck-mint-bg: #d4f3e4;
+  --deck-mint-ink: #146a45;
+  --deck-rose-bg: #ffdce3;
+  --deck-rose-ink: #9c1c3c;
+  --deck-sky-bg: #d6ecff;
+  --deck-sky-ink: #0f5694;
+  --deck-violet-bg: #ece0ff;
+  --deck-violet-ink: #5b2ca8;
+}
+
+:root[data-theme='dark'] {
+  --deck-indigo-bg: #262f66;
+  --deck-indigo-ink: #c5ccff;
+  --deck-sun-bg: #4a3a12;
+  --deck-sun-ink: #ffdf9e;
+  --deck-mint-bg: #143d2c;
+  --deck-mint-ink: #9de8c4;
+  --deck-rose-bg: #4a1c28;
+  --deck-rose-ink: #ffb8c8;
+  --deck-sky-bg: #12324d;
+  --deck-sky-ink: #a8d6ff;
+  --deck-violet-bg: #36235a;
+  --deck-violet-ink: #d8c2ff;
+}
+
+[data-deck-color='indigo'] {
+  --deck-bg: var(--deck-indigo-bg);
+  --deck-ink: var(--deck-indigo-ink);
+}
+
+[data-deck-color='sun'] {
+  --deck-bg: var(--deck-sun-bg);
+  --deck-ink: var(--deck-sun-ink);
+}
+
+[data-deck-color='mint'] {
+  --deck-bg: var(--deck-mint-bg);
+  --deck-ink: var(--deck-mint-ink);
+}
+
+[data-deck-color='rose'] {
+  --deck-bg: var(--deck-rose-bg);
+  --deck-ink: var(--deck-rose-ink);
+}
+
+[data-deck-color='sky'] {
+  --deck-bg: var(--deck-sky-bg);
+  --deck-ink: var(--deck-sky-ink);
+}
+
+[data-deck-color='violet'] {
+  --deck-bg: var(--deck-violet-bg);
+  --deck-ink: var(--deck-violet-ink);
+}

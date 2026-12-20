@@ -9,10 +9,12 @@ import {
   getDeck,
   getDeckRole,
   listDecks,
+  moveCard,
   updateCard,
   updateDeckDetails,
 } from './decksApi'
-import type { CardInput, NewDeck } from './deckSchemas'
+import type { Card } from './decksApi'
+import type { CardInput, DeckSettings, NewDeck } from './deckSchemas'
 
 export const deckKeys = {
   all: ['decks'] as const,
@@ -53,7 +55,7 @@ export function useDeckMutations(deckId?: string) {
   return {
     createDeck: useMutation({ mutationFn: (deck: NewDeck) => createDeck(deck), onSuccess: refresh }),
     updateDetails: useMutation({
-      mutationFn: (details: { title: string; subject: string }) => updateDeckDetails(deckId ?? '', details),
+      mutationFn: (details: DeckSettings) => updateDeckDetails(deckId ?? '', details),
       onSuccess: refresh,
     }),
     deleteDeck: useMutation({ mutationFn: (id: string) => deleteDeck(id), onSuccess: refresh }),
@@ -64,6 +66,10 @@ export function useDeckMutations(deckId?: string) {
     }),
     updateCard: useMutation({
       mutationFn: ({ cardId, card }: { cardId: string; card: CardInput }) => updateCard(cardId, card),
+      onSuccess: refresh,
+    }),
+    moveCard: useMutation({
+      mutationFn: ({ first, second }: { first: Card; second: Card }) => moveCard(first, second),
       onSuccess: refresh,
     }),
     deleteCard: useMutation({ mutationFn: (cardId: string) => deleteCard(cardId), onSuccess: refresh }),

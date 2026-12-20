@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ShareSheet } from '../share/ShareSheet'
 import type { DeckSummary } from './decksApi'
 import styles from './LibraryPage.module.css'
 import { useDeckList } from './useDecks'
@@ -15,7 +16,7 @@ function DeckGrid({ decks }: { decks: DeckSummary[] }) {
     <ul className={styles.grid}>
       {decks.map((deck) => (
         <li key={deck.id} className={`card ${styles.deck}`}>
-          <div className={styles.cover} aria-hidden="true">
+          <div className={styles.cover} aria-hidden="true" data-deck-color={deck.color}>
             <span>{deck.subject || 'ทั่วไป'}</span>
           </div>
           <h3 className={styles.title}>
@@ -25,12 +26,23 @@ function DeckGrid({ decks }: { decks: DeckSummary[] }) {
             {deck.cardCount} ใบ · <span className={styles.role}>{roleLabel[deck.role]}</span>
             {deck.ownerName && <> · จาก {deck.ownerName}</>}
           </p>
+          {deck.description && <p className={styles.description}>{deck.description}</p>}
           <div className={styles.actions}>
             <Link className="button" data-variant="primary" to={`/study/${deck.id}`}>
               ทบทวน
             </Link>
             <Link className="button" to={`/quiz/${deck.id}`}>
               แบบทดสอบ
+            </Link>
+          </div>
+          <div className={styles.secondary}>
+            {deck.role === 'owner' && <ShareSheet deckId={deck.id} deckTitle={deck.title} />}
+            <Link
+              className={styles.settingsLink}
+              to={`/decks/${deck.id}/settings`}
+              aria-label={`ตั้งค่า ${deck.title}`}
+            >
+              ตั้งค่า
             </Link>
           </div>
         </li>

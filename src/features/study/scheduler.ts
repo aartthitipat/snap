@@ -28,7 +28,19 @@ export const grades = [
   { rating: Rating.Easy, key: 'easy', label: 'ง่ายมาก', shortcut: '4' },
 ] as const satisfies readonly { rating: Grade; key: string; label: string; shortcut: string }[]
 
-const scheduler = fsrs(generatorParameters({ enable_fuzz: true, request_retention: 0.9 }))
+export const DEFAULT_RETENTION = 0.9
+
+const schedulers = new Map<number, ReturnType<typeof fsrs>>()
+
+function schedulerFor(retention: number) {
+  const key = Math.round(Math.min(Math.max(retention, 0.7), 0.97) * 100) / 100
+  let scheduler = schedulers.get(key)
+  if (!scheduler) {
+    scheduler = fsrs(generatorParameters({ enable_fuzz: true, request_retention: key }))
+    schedulers.set(key, scheduler)
+  }
+  return scheduler
+}
 
 export function toFsrsCard(row: ReviewRow | undefined, now: Date): FsrsCard {
   if (!row) return createEmptyCard(now)
@@ -51,8 +63,9 @@ export function scheduleNextReview(
   row: ReviewRow | undefined,
   grade: Grade,
   now: Date,
+  retention = DEFAULT_RETENTION,
 ): ReviewRow {
-  const next = scheduler.next(toFsrsCard(row, now), now, grade).card
+  const next = schedulerFor(retention).next(toFsrsCard(row, now), now, grade).card
   return {
     card_id: cardId,
     due: next.due.toISOString(),
@@ -84,8 +97,9 @@ export function formatWait(milliseconds: number) {
 export function previewWaits(
   row: ReviewRow | undefined,
   now: Date,
+  retention = DEFAULT_RETENTION,
 ): Record<(typeof grades)[number]['key'], string> {
-  const preview = scheduler.repeat(toFsrsCard(row, now), now)
+  const preview = schedulerFor(retention).repeat(toFsrsCard(row, now), now)
   const wait = (grade: Grade) => formatWait(preview[grade].card.due.getTime() - now.getTime())
   return {
     again: wait(Rating.Again),

@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { DeckPicker } from '../decks/DeckPicker'
-import { useDeck } from '../decks/useDecks'
+import { useDeck, useDeckRole } from '../decks/useDecks'
+import { ShareSheet } from '../share/ShareSheet'
 import { saveQuizResult, type QuizMode } from './quizApi'
 import { seededRandom, type QuizCard } from './quizEngine'
 import { ChoiceQuiz, MatchingQuiz, TrueFalseQuiz, TypingQuiz, type ModeProps } from './QuizModes'
@@ -19,6 +20,7 @@ type Result = { score: number; total: number; saved: boolean }
 
 function DeckQuiz({ deckId }: { deckId: string }) {
   const { data: deck, isLoading, isError } = useDeck(deckId)
+  const { data: role } = useDeckRole(deckId)
   const [mode, setMode] = useState<QuizMode>('choice')
   const [round, setRound] = useState(1)
   const [seed, setSeed] = useState(() => Date.now())
@@ -119,6 +121,7 @@ function DeckQuiz({ deckId }: { deckId: string }) {
             <Link className="button" to={`/study/${deck.id}`}>
               ไปทบทวน
             </Link>
+            {role === 'owner' && <ShareSheet deckId={deck.id} deckTitle={deck.title} label="ท้าเพื่อนทำบ้าง" />}
           </div>
         </div>
       ) : (

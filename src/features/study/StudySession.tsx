@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Grade } from 'ts-fsrs'
 import { Icon } from '../../components/Icon'
+import { DEFAULT_DECK_PREFERENCES, type DeckPreferences } from '../decks/deckPreferences'
 import { buildStudyQueue, type QueueCard } from './buildQueue'
+import { cardSides } from './direction'
 import { grades, previewWaits, scheduleNextReview, shouldRepeatInSession, type ReviewRow } from './scheduler'
 import styles from './StudyPage.module.css'
 import { speak, canSpeak } from './speech'
@@ -13,6 +15,8 @@ type StudySessionProps = {
   onRate: (row: ReviewRow, rating: Grade, isExisting: boolean) => Promise<void>
   onFinish?: () => void
   now?: () => Date
+  preferences?: DeckPreferences
+  doneExtra?: ReactNode
 }
 
 export function StudySession({
@@ -22,9 +26,16 @@ export function StudySession({
   onRate,
   onFinish,
   now = () => new Date(),
+  preferences = DEFAULT_DECK_PREFERENCES,
+  doneExtra,
 }: StudySessionProps) {
   const [reviews, setReviews] = useState(() => new Map(initialReviews))
-  const [queue, setQueue] = useState(() => buildStudyQueue(cards, initialReviews, now()))
+  const [queue, setQueue] = useState(() =>
+    buildStudyQueue(cards, initialReviews, now(), {
+      newLimit: preferences.newPerSession,
+      newOrder: preferences.newOrder,
+    }),
+  )
   const [isFlipped, setIsFlipped] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
@@ -34,7 +45,17 @@ export function StudySession({
 
   const card = queue[0]
   const currentReview = card ? reviews.get(card.id) : undefined
-  const waits = useMemo(() => (card ? previewWaits(currentReview, now()) : null), [card, currentReview, now])
+  const { retention, direction, autoSpeak } = preferences
+  const sides = useMemo(() => (card ? cardSides(card, direction) : null), [card, direction])
+  const waits = useMemo(
+    () => (card ? previewWaits(currentReview, now(), retention) : null),
+    [card, currentReview, now, retention],
+  )
+
+  useEffect(() => {
+    if (!autoSpeak || !sides) return
+    speak(isFlipped ? sides.answer : sides.question)
+  }, [autoSpeak, sides, isFlipped])
 
   useEffect(() => {
     if (!card && totalAtStart > 0 && !finishedReported.current) {
@@ -49,7 +70,7 @@ export function StudySession({
       setIsSaving(true)
       setError('')
       const moment = now()
-      const next = scheduleNextReview(card.id, reviews.get(card.id), grade, moment)
+      const next = scheduleNextReview(card.id, reviews.get(card.id), grade, moment, retention)
       try {
         await onRate(next, grade, reviews.has(card.id))
         setReviews((current) => new Map(current).set(card.id, next))
@@ -65,7 +86,7 @@ export function StudySession({
         setIsSaving(false)
       }
     },
-    [card, isSaving, now, onRate, reviews],
+    [card, isSaving, now, onRate, reviews, retention],
   )
 
   useEffect(() => {
@@ -78,11 +99,11 @@ export function StudySession({
       }
       const grade = grades.find((item) => item.shortcut === event.key)
       if (grade && isFlipped) void rate(grade.rating)
-      if ((event.key === 's' || event.key === 'S') && card) speak(isFlipped ? card.back : card.front)
+      if ((event.key === 's' || event.key === 'S') && sides) speak(isFlipped ? sides.answer : sides.question)
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [card, isFlipped, rate])
+  }, [card, sides, isFlipped, rate])
 
   if (!card) {
     return (
@@ -93,11 +114,13 @@ export function StudySession({
             ? 'การ์ดทุกใบในชุดนี้ยังไม่ถึงรอบทบทวน กลับมาใหม่ภายหลังได้เลย'
             : `วันนี้ทบทวนชุดนี้ไป ${doneCount} ครั้ง ระบบนัดรอบถัดไปให้แล้ว`}
         </p>
+        {doneExtra}
       </div>
     )
   }
 
   const remaining = queue.length
+  if (!sides) return null
 
   return (
     <div className={styles.session}>
@@ -115,18 +138,18 @@ export function StudySession({
         type="button"
         className={styles.card}
         data-flipped={isFlipped}
-        aria-label={isFlipped ? `คำตอบ: ${card.back}` : `คำถาม: ${card.front} คลิกเพื่อดูคำตอบ`}
+        aria-label={isFlipped ? `คำตอบ: ${sides.answer}` : `คำถาม: ${sides.question} คลิกเพื่อดูคำตอบ`}
         onClick={() => setIsFlipped((current) => !current)}
       >
         <span className={styles.side}>{isFlipped ? 'คำตอบ' : 'คำถาม'}</span>
         {isFlipped ? (
           <>
-            <span className={styles.smallTerm}>{card.front}</span>
-            <span className={styles.answer}>{card.back}</span>
+            <span className={styles.smallTerm}>{sides.question}</span>
+            <span className={styles.answer}>{sides.answer}</span>
           </>
         ) : (
           <>
-            <span className={styles.term}>{card.front}</span>
+            <span className={styles.term}>{sides.question}</span>
             <span className={styles.hint}>คลิกการ์ด หรือกด Space เพื่อดูคำตอบ</span>
           </>
         )}
@@ -134,7 +157,11 @@ export function StudySession({
 
       <div className={styles.tools}>
         {canSpeak() && (
-          <button type="button" className="button" onClick={() => speak(isFlipped ? card.back : card.front)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => speak(isFlipped ? sides.answer : sides.question)}
+          >
             <Icon name="speaker" />
             อ่านออกเสียง
           </button>

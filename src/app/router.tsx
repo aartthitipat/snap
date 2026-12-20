@@ -47,6 +47,12 @@ export const routes = [
         lazy: async () => ({ Component: (await import('../features/decks/DeckPage')).DeckPage }),
       },
       {
+        path: 'decks/:deckId/settings',
+        lazy: async () => ({
+          Component: (await import('../features/decks/DeckSettingsPage')).DeckSettingsPage,
+        }),
+      },
+      {
         path: 'decks/:deckId/share',
         lazy: async () => ({ Component: (await import('../features/share/ShareDeckPage')).ShareDeckPage }),
       },

@@ -283,3 +283,10 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

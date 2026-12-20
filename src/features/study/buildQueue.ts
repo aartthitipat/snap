@@ -9,11 +9,28 @@ export type QueueCard = {
 
 export const NEW_CARDS_PER_SESSION = 20
 
+export type QueueOptions = {
+  newLimit?: number
+  newOrder?: 'ordered' | 'random'
+  random?: () => number
+}
+
+function shuffled<T>(items: T[], random: () => number) {
+  const copy = [...items]
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1))
+    const current = copy[index] as T
+    copy[index] = copy[swap] as T
+    copy[swap] = current
+  }
+  return copy
+}
+
 export function buildStudyQueue(
   cards: QueueCard[],
   reviews: Map<string, ReviewRow>,
   now: Date,
-  newLimit = NEW_CARDS_PER_SESSION,
+  { newLimit = NEW_CARDS_PER_SESSION, newOrder = 'ordered', random = Math.random }: QueueOptions = {},
 ) {
   const due = cards
     .filter((card) => {
@@ -25,10 +42,8 @@ export function buildStudyQueue(
         new Date(reviews.get(a.id)?.due ?? 0).getTime() - new Date(reviews.get(b.id)?.due ?? 0).getTime(),
     )
 
-  const fresh = cards
-    .filter((card) => !reviews.has(card.id))
-    .sort((a, b) => a.position - b.position)
-    .slice(0, newLimit)
+  const unseen = cards.filter((card) => !reviews.has(card.id)).sort((a, b) => a.position - b.position)
+  const fresh = (newOrder === 'random' ? shuffled(unseen, random) : unseen).slice(0, Math.max(newLimit, 0))
 
   return [...due, ...fresh]
 }

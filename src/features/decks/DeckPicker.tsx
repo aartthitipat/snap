@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useDueCounts } from '../study/useStudy'
+import { DEFAULT_DECK_PREFERENCES, useAllDeckPreferences } from './deckPreferences'
 import styles from './DeckPicker.module.css'
 import { useDeckList } from './useDecks'
 
@@ -12,6 +13,7 @@ type DeckPickerProps = {
 export function DeckPicker({ hrefFor, actionLabel, showDue = false }: DeckPickerProps) {
   const { data: decks, isLoading } = useDeckList()
   const { data: dueCounts } = useDueCounts()
+  const { data: preferences } = useAllDeckPreferences()
 
   if (isLoading) return <p role="status">กำลังโหลดชุดการ์ด…</p>
   if (!decks || decks.length === 0) {
@@ -29,7 +31,8 @@ export function DeckPicker({ hrefFor, actionLabel, showDue = false }: DeckPicker
     <ul className={styles.list}>
       {decks.map((deck) => {
         const due = dueCounts?.get(deck.id)
-        const dueTotal = (due?.due_count ?? 0) + Math.min(due?.new_count ?? deck.cardCount, 20)
+        const newLimit = (preferences?.get(deck.id) ?? DEFAULT_DECK_PREFERENCES).newPerSession
+        const dueTotal = (due?.due_count ?? 0) + Math.min(due?.new_count ?? deck.cardCount, newLimit)
         return (
           <li key={deck.id} className={styles.item}>
             <div className={styles.text}>

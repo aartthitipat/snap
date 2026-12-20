@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { describeSaveError } from '../../lib/dbErrors'
 import { firstIssue } from '../auth/authSchemas'
+import { copyDeck } from '../friends/friendsApi'
+import { ShareSheet } from '../share/ShareSheet'
 import styles from './DeckPage.module.css'
 import type { Card } from './decksApi'
-import { cardSchema, deckDetailsSchema } from './deckSchemas'
-import { describeSaveError } from '../../lib/dbErrors'
-import { copyDeck, removeMember } from '../friends/friendsApi'
-import { useAuth } from '../auth/authContext'
+import { cardSchema } from './deckSchemas'
 import { deckKeys, useDeck, useDeckMutations, useDeckRole } from './useDecks'
 
 function CardRow({
@@ -15,13 +15,17 @@ function CardRow({
   index,
   canEdit,
   deckId,
+  previous,
+  next,
 }: {
   card: Card
   index: number
   canEdit: boolean
   deckId: string
+  previous?: Card
+  next?: Card
 }) {
-  const { updateCard, deleteCard } = useDeckMutations(deckId)
+  const { updateCard, deleteCard, moveCard } = useDeckMutations(deckId)
   const [isEditing, setIsEditing] = useState(false)
   const [error, setError] = useState('')
 
@@ -81,6 +85,24 @@ function CardRow({
         <div className={styles.rowActions}>
           <button
             type="button"
+            className={styles.move}
+            aria-label={`เลื่อนการ์ด ${card.front} ขึ้น`}
+            disabled={!previous || moveCard.isPending}
+            onClick={() => previous && moveCard.mutate({ first: card, second: previous })}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            className={styles.move}
+            aria-label={`เลื่อนการ์ด ${card.front} ลง`}
+            disabled={!next || moveCard.isPending}
+            onClick={() => next && moveCard.mutate({ first: card, second: next })}
+          >
+            ↓
+          </button>
+          <button
+            type="button"
             className="button"
             onClick={() => setIsEditing(true)}
             aria-label={`แก้ไขการ์ด ${card.front}`}
@@ -106,15 +128,15 @@ function CardRow({
 
 export function DeckPage() {
   const { deckId = '' } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { data: deck, isLoading, isError } = useDeck(deckId)
   const { data: role } = useDeckRole(deckId)
   const mutations = useDeckMutations(deckId)
-  const { user } = useAuth()
   const queryClient = useQueryClient()
   const [isCopying, setIsCopying] = useState(false)
-  const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [message, setMessage] = useState('')
+  const isNew = searchParams.get('new') === '1'
 
   if (isLoading)
     return (
@@ -134,19 +156,6 @@ export function DeckPage() {
 
   const isOwner = role === 'owner'
   const canEdit = role === 'owner' || role === 'editor'
-
-  async function saveDetails(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const parsed = deckDetailsSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)))
-    if (!parsed.success) return setMessage(firstIssue(parsed.error))
-    try {
-      await mutations.updateDetails.mutateAsync(parsed.data)
-      setIsEditingDetails(false)
-      setMessage('')
-    } catch {
-      setMessage('บันทึกชื่อชุดไม่สำเร็จ ลองใหม่อีกครั้ง')
-    }
-  }
 
   async function addCard(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -176,61 +185,30 @@ export function DeckPage() {
     }
   }
 
-  async function leaveDeck() {
-    if (!deck || !user || !window.confirm(`ออกจากชุด “${deck.title}”? ถ้าจะกลับมาต้องขอลิงก์ใหม่`)) return
-    try {
-      await removeMember(deck.id, user.id)
-      await queryClient.invalidateQueries({ queryKey: deckKeys.all })
-      navigate('/library', { replace: true })
-    } catch {
-      setMessage('ออกจากชุดไม่สำเร็จ ลองใหม่อีกครั้ง')
-    }
-  }
-
-  async function removeDeck() {
-    if (
-      !deck ||
-      !window.confirm(`ลบชุด “${deck.title}” และการ์ดทั้งหมด ${deck.cards.length} ใบ ใช่ไหม? ลบแล้วกู้คืนไม่ได้`)
-    )
-      return
-    try {
-      await mutations.deleteDeck.mutateAsync(deck.id)
-      navigate('/library', { replace: true })
-    } catch {
-      setMessage('ลบชุดไม่สำเร็จ ลองใหม่อีกครั้ง')
-    }
-  }
-
   return (
     <section className={`container ${styles.page}`} aria-labelledby="deck-title">
-      <div className={styles.head}>
-        {isEditingDetails ? (
-          <form className={styles.detailsForm} onSubmit={(event) => void saveDetails(event)} noValidate>
-            <label className="field">
-              ชื่อชุดการ์ด
-              <input className="input" name="title" defaultValue={deck.title} maxLength={120} />
-            </label>
-            <label className="field">
-              วิชา
-              <input className="input" name="subject" defaultValue={deck.subject ?? ''} maxLength={40} />
-            </label>
-            <div className={styles.rowActions}>
-              <button type="submit" className="button" data-variant="primary">
-                บันทึก
-              </button>
-              <button type="button" className="button" onClick={() => setIsEditingDetails(false)}>
-                ยกเลิก
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div>
-            <p className={styles.meta}>
-              {deck.subject || 'ทั่วไป'} · {deck.cards.length} ใบ
-            </p>
-            <h1 id="deck-title">{deck.title}</h1>
+      {isNew && isOwner && (
+        <div className={styles.newBanner} role="status">
+          <p>
+            <strong>บันทึกชุดการ์ดแล้ว!</strong> แชร์ให้เพื่อนทบทวนด้วยกันได้เลย หรือจะแชร์ทีหลังก็ได้
+          </p>
+          <div className={styles.headActions}>
+            <ShareSheet deckId={deck.id} deckTitle={deck.title} label="แชร์ตอนนี้" variant="primary" />
+            <button type="button" className="button" onClick={() => setSearchParams({}, { replace: true })}>
+              ไว้ทีหลัง
+            </button>
           </div>
-        )}
+        </div>
+      )}
+
+      <div className={styles.hero} data-deck-color={deck.color}>
+        <div className={styles.heroText}>
+          <p className={styles.meta}>
+            {deck.subject || 'ทั่วไป'} · {deck.cards.length} ใบ
+          </p>
+          <h1 id="deck-title">{deck.title}</h1>
+          {deck.description && <p className={styles.description}>{deck.description}</p>}
+        </div>
         <div className={styles.headActions}>
           <Link className="button" data-variant="primary" to={`/study/${deck.id}`}>
             ทบทวน
@@ -238,26 +216,15 @@ export function DeckPage() {
           <Link className="button" to={`/quiz/${deck.id}`}>
             แบบทดสอบ
           </Link>
-          {isOwner && (
-            <Link className="button" to={`/decks/${deck.id}/share`}>
-              แชร์
-            </Link>
-          )}
+          {isOwner && <ShareSheet deckId={deck.id} deckTitle={deck.title} />}
           {(role === 'copier' || role === 'editor') && (
             <button type="button" className="button" disabled={isCopying} onClick={() => void makeCopy()}>
               คัดลอกเป็นชุดของฉัน
             </button>
           )}
-          {role && !isOwner && (
-            <button type="button" className="button" onClick={() => void leaveDeck()}>
-              ออกจากชุดนี้
-            </button>
-          )}
-          {isOwner && !isEditingDetails && (
-            <button type="button" className="button" onClick={() => setIsEditingDetails(true)}>
-              แก้ชื่อ
-            </button>
-          )}
+          <Link className="button" to={`/decks/${deck.id}/settings`}>
+            ตั้งค่า
+          </Link>
         </div>
       </div>
 
@@ -269,7 +236,15 @@ export function DeckPage() {
 
       <ol className={styles.cards}>
         {deck.cards.map((card, index) => (
-          <CardRow key={card.id} card={card} index={index} canEdit={canEdit} deckId={deck.id} />
+          <CardRow
+            key={card.id}
+            card={card}
+            index={index}
+            canEdit={canEdit}
+            deckId={deck.id}
+            previous={deck.cards[index - 1]}
+            next={deck.cards[index + 1]}
+          />
         ))}
       </ol>
 
@@ -295,19 +270,6 @@ export function DeckPage() {
             + เพิ่มการ์ด
           </button>
         </form>
-      )}
-
-      {isOwner && (
-        <div className={styles.danger}>
-          <button
-            type="button"
-            className="button"
-            onClick={() => void removeDeck()}
-            disabled={mutations.deleteDeck.isPending}
-          >
-            ลบชุดการ์ดนี้
-          </button>
-        </div>
       )}
     </section>
   )
