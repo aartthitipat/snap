@@ -65,6 +65,24 @@
   gap: 16px;
   text-align: center;
   cursor: pointer;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.face {
+  display: contents;
+}
+
+.face > * {
+  animation: card-turn 0.42s var(--ease-out) both;
 }
 
 .card[data-flipped='true'] {
@@ -289,4 +307,27 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
+}
+
+.rate {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.rate:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgb(20 26 51 / 0.1);
+}
+
+.rate:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.done {
+  animation: pop 0.5s var(--ease-spring) both;
+}
+
+.stats strong {
+  animation: pop 0.6s var(--ease-spring) both;
 }

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { Celebrate } from '../../components/Celebrate'
 import { DeckPicker } from '../decks/DeckPicker'
 import { useDeck, useDeckRole } from '../decks/useDecks'
 import { ShareSheet } from '../share/ShareSheet'
@@ -101,6 +102,7 @@ function DeckQuiz({ deckId }: { deckId: string }) {
         </div>
       ) : result ? (
         <div className={`card ${styles.result}`} role="status">
+          {percent >= 80 && <Celebrate />}
           <p className={styles.bigScore}>
             {result.score}/{result.total}
           </p>

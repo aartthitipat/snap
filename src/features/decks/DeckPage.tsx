@@ -73,7 +73,7 @@ function CardRow({
   }
 
   return (
-    <li className={styles.cardRow}>
+    <li className={`stagger ${styles.cardRow}`} style={{ '--i': index } as React.CSSProperties}>
       <span className={styles.number} aria-hidden="true">
         {index + 1}
       </span>

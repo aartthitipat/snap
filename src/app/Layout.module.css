@@ -38,6 +38,9 @@
 }
 
 .navLink {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
@@ -98,6 +101,7 @@
 
 .main {
   padding-block: var(--pad);
+  min-height: calc(100vh - 220px);
 }
 
 @media (max-width: 760px) {

@@ -226,3 +226,45 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+.option,
+.tile {
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.option:not(:disabled):hover,
+.tile:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.option[data-state='correct'],
+.tile[data-state='matched'] {
+  animation: pop 0.45s var(--ease-spring);
+}
+
+.option[data-state='wrong'],
+.tile[data-state='wrong'] {
+  animation: shake 0.4s ease;
+}
+
+.feedback {
+  animation: fade-up 0.3s var(--ease-out) both;
+}
+
+.prompt {
+  animation: fade-up 0.35s var(--ease-out) both;
+}
+
+.bigScore {
+  animation: pop 0.7s var(--ease-spring) both;
+}
+
+.tab {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}

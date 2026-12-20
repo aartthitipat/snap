@@ -14,8 +14,12 @@ const roleLabel: Record<DeckSummary['role'], string> = {
 function DeckGrid({ decks }: { decks: DeckSummary[] }) {
   return (
     <ul className={styles.grid}>
-      {decks.map((deck) => (
-        <li key={deck.id} className={`card ${styles.deck}`}>
+      {decks.map((deck, index) => (
+        <li
+          key={deck.id}
+          className={`card stagger ${styles.deck}`}
+          style={{ '--i': index } as React.CSSProperties}
+        >
           <div className={styles.cover} aria-hidden="true" data-deck-color={deck.color}>
             <span>{deck.subject || 'ทั่วไป'}</span>
           </div>

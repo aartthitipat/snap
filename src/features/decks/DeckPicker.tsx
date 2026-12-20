@@ -29,12 +29,16 @@ export function DeckPicker({ hrefFor, actionLabel, showDue = false }: DeckPicker
 
   return (
     <ul className={styles.list}>
-      {decks.map((deck) => {
+      {decks.map((deck, index) => {
         const due = dueCounts?.get(deck.id)
         const newLimit = (preferences?.get(deck.id) ?? DEFAULT_DECK_PREFERENCES).newPerSession
         const dueTotal = (due?.due_count ?? 0) + Math.min(due?.new_count ?? deck.cardCount, newLimit)
         return (
-          <li key={deck.id} className={styles.item}>
+          <li
+            key={deck.id}
+            className={`stagger ${styles.item}`}
+            style={{ '--i': index } as React.CSSProperties}
+          >
             <div className={styles.text}>
               <span className={styles.title}>{deck.title}</span>
               <span className={styles.meta}>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Grade } from 'ts-fsrs'
+import { Celebrate } from '../../components/Celebrate'
 import { Icon } from '../../components/Icon'
 import { DEFAULT_DECK_PREFERENCES, type DeckPreferences } from '../decks/deckPreferences'
 import { buildStudyQueue, type QueueCard } from './buildQueue'
@@ -108,6 +109,7 @@ export function StudySession({
   if (!card) {
     return (
       <div className={`card ${styles.done}`} role="status">
+        {totalAtStart > 0 && <Celebrate />}
         <h2>{totalAtStart === 0 ? 'ยังไม่มีการ์ดที่ต้องทบทวนตอนนี้' : 'ทบทวนครบแล้ว เก่งมาก!'}</h2>
         <p>
           {totalAtStart === 0
@@ -141,18 +143,20 @@ export function StudySession({
         aria-label={isFlipped ? `คำตอบ: ${sides.answer}` : `คำถาม: ${sides.question} คลิกเพื่อดูคำตอบ`}
         onClick={() => setIsFlipped((current) => !current)}
       >
-        <span className={styles.side}>{isFlipped ? 'คำตอบ' : 'คำถาม'}</span>
-        {isFlipped ? (
-          <>
-            <span className={styles.smallTerm}>{sides.question}</span>
-            <span className={styles.answer}>{sides.answer}</span>
-          </>
-        ) : (
-          <>
-            <span className={styles.term}>{sides.question}</span>
-            <span className={styles.hint}>คลิกการ์ด หรือกด Space เพื่อดูคำตอบ</span>
-          </>
-        )}
+        <span key={`${card.id}-${isFlipped}`} className={styles.face}>
+          <span className={styles.side}>{isFlipped ? 'คำตอบ' : 'คำถาม'}</span>
+          {isFlipped ? (
+            <>
+              <span className={styles.smallTerm}>{sides.question}</span>
+              <span className={styles.answer}>{sides.answer}</span>
+            </>
+          ) : (
+            <>
+              <span className={styles.term}>{sides.question}</span>
+              <span className={styles.hint}>คลิกการ์ด หรือกด Space เพื่อดูคำตอบ</span>
+            </>
+          )}
+        </span>
       </button>
 
       <div className={styles.tools}>

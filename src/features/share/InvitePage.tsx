@@ -6,6 +6,7 @@ import { useAuth } from '../auth/authContext'
 import { acceptInvite, previewInvite } from '../friends/friendsApi'
 import { acceptResultText, inviteProblemText, isInviteToken, roleText } from '../friends/inviteText'
 import styles from './InvitePage.module.css'
+import { Credit } from '../../components/Credit'
 
 export function InvitePage() {
   const { token } = useParams()
@@ -128,6 +129,7 @@ export function InvitePage() {
           )}
         </div>
       </section>
+      <Credit />
     </main>
   )
 }

@@ -1,0 +1,57 @@
+.credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px var(--pad) 28px;
+  color: var(--color-ink-muted);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+}
+
+.credit[data-tone='compact'] {
+  padding: 24px 0 0;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  background: linear-gradient(
+    90deg,
+    var(--color-accent-strong),
+    var(--color-good-ink),
+    var(--color-accent-strong)
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: credit-shine 8s linear infinite;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: credit-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes credit-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes credit-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+
+  50% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}

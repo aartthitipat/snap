@@ -51,7 +51,9 @@ export function ChoiceQuiz({ cards, random, onComplete }: ModeProps) {
   return (
     <div className={styles.quiz}>
       <Progress index={index} total={questions.length} score={score} />
-      <h2 className={styles.prompt}>{question.card.front}</h2>
+      <h2 key={question.card.id} className={styles.prompt}>
+        {question.card.front}
+      </h2>
       <p className={styles.instruction}>เลือกความหมายที่ถูกต้อง</p>
       <div className={styles.options}>
         {question.options.map((option, optionIndex) => {
@@ -178,7 +180,9 @@ export function TypingQuiz({ cards, random, onComplete }: ModeProps) {
   return (
     <div className={styles.quiz}>
       <Progress index={index} total={questions.length} score={score} />
-      <h2 className={styles.prompt}>{question.front}</h2>
+      <h2 key={question.id} className={styles.prompt}>
+        {question.front}
+      </h2>
       <form key={question.id} className={styles.typingForm} onSubmit={check}>
         <label className="field">
           พิมพ์คำตอบ

@@ -18,6 +18,7 @@
 }
 
 .hero {
+  animation: pop 0.5s var(--ease-spring) both;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -53,6 +54,7 @@
 }
 
 .newBanner {
+  animation: fade-up 0.4s var(--ease-out) both;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;

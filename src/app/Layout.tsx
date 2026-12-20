@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { Credit } from '../components/Credit'
 import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
 import { AccountMenu } from '../features/auth/AccountMenu'
@@ -11,6 +12,7 @@ export function Layout() {
   const { theme, textSize, toggleTheme, toggleTextSize } = usePreferences()
   const isDark = theme === 'dark'
   const isLargeText = textSize === 'large'
+  const { pathname } = useLocation()
 
   return (
     <>
@@ -56,8 +58,11 @@ export function Layout() {
         </p>
       )}
       <main id="main" className={styles.main}>
-        <Outlet />
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
+      <Credit />
     </>
   )
 }

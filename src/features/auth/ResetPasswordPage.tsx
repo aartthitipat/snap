@@ -6,6 +6,7 @@ import { useAuth } from './authContext'
 import { translateAuthError } from './authErrors'
 import { firstIssue, newPasswordSchema } from './authSchemas'
 import styles from './ResetPasswordPage.module.css'
+import { Credit } from '../../components/Credit'
 
 export function ResetPasswordPage() {
   const { user, isLoading } = useAuth()
@@ -79,6 +80,7 @@ export function ResetPasswordPage() {
           </form>
         )}
       </section>
+      <Credit />
     </main>
   )
 }

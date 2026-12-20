@@ -19,6 +19,7 @@ import { CaptchaField } from './CaptchaField'
 import { GoogleMark } from './GoogleMark'
 import styles from './LoginPage.module.css'
 import { safeNextPath } from '../../lib/safePath'
+import { Credit } from '../../components/Credit'
 
 type Mode = 'login' | 'signup' | 'forgot'
 
@@ -301,6 +302,7 @@ export function LoginPage() {
               </p>
             )}
           </form>
+          <Credit tone="compact" />
         </div>
       </section>
     </main>
