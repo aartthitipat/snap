@@ -63,6 +63,10 @@ export const routes = [
         lazy: async () => ({ Component: (await import('../features/share/ShareDeckPage')).ShareDeckPage }),
       },
       {
+        path: 'admin/:tab?',
+        lazy: async () => ({ Component: (await import('../features/admin/AdminPage')).AdminPage }),
+      },
+      {
         path: 'account',
         lazy: async () => ({ Component: (await import('../features/account/AccountPage')).AccountPage }),
       },

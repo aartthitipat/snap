@@ -27,4 +27,12 @@ describe('cleanAuthRedirectUrl', () => {
     expect(result.cleanedUrl).toBe('http://localhost:5173/')
     expect(result.errorCode).toBe('otp_expired')
   })
+
+  it('recognises a suspended account', () => {
+    const result = cleanAuthRedirectUrl(
+      'http://localhost:5173/?error=access_denied&error_code=user_banned&error_description=User+is+banned',
+    )
+    expect(result.cleanedUrl).toBe('http://localhost:5173/')
+    expect(result.errorCode).toBe('user_banned')
+  })
 })

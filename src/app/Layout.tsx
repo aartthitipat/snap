@@ -1,7 +1,9 @@
-import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Credit } from '../components/Credit'
 import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
+import { useIsAdmin } from '../features/admin/useIsAdmin'
+import { AnnouncementBanner } from '../features/announcements/AnnouncementBanner'
 import { openTutorial } from '../features/onboarding/onboardingStore'
 import { TutorialDialog } from '../features/onboarding/TutorialDialog'
 import { AccountMenu } from '../features/auth/AccountMenu'
@@ -16,6 +18,7 @@ export function Layout() {
   const isLargeText = textSize === 'large'
   const { pathname } = useLocation()
   const navigation = useNavigation()
+  const { data: isAdmin } = useIsAdmin()
 
   return (
     <>
@@ -54,6 +57,16 @@ export function Layout() {
             >
               <Icon name={isDark ? 'sun' : 'moon'} />
             </button>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={`${styles.iconButton} ${styles.help}`}
+                aria-label="หน้าแอดมิน"
+                aria-current={pathname.startsWith('/admin') ? 'page' : undefined}
+              >
+                <Icon name="shield" />
+              </Link>
+            )}
             <button
               type="button"
               className={`${styles.iconButton} ${styles.help}`}
@@ -71,6 +84,7 @@ export function Layout() {
           ยังไม่ได้ตั้งค่า Supabase ใส่ค่าใน <code>.env.local</code> ตาม README ก่อนใช้ login
         </p>
       )}
+      <AnnouncementBanner />
       <main id="main" className={styles.main}>
         <div key={pathname} className="page-enter">
           <Outlet />

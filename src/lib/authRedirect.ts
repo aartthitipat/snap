@@ -8,7 +8,8 @@ export type AuthRedirectCleanup = {
 export function cleanAuthRedirectUrl(href: string): AuthRedirectCleanup {
   const url = new URL(href)
   const hash = new URLSearchParams(url.hash.startsWith('#') ? url.hash.slice(1) : '')
-  const errorCode = url.searchParams.get('error') ?? hash.get('error')
+  const isBanned = [url.searchParams, hash].some((params) => params.get('error_code') === 'user_banned')
+  const errorCode = isBanned ? 'user_banned' : (url.searchParams.get('error') ?? hash.get('error'))
 
   if (!errorCode) return { cleanedUrl: null, errorCode: null }
 

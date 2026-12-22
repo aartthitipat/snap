@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { useIsAdmin } from '../admin/useIsAdmin'
 import { openTutorial } from '../onboarding/onboardingStore'
 import { signOut } from './authActions'
 import { useAuth } from './authContext'
@@ -10,6 +11,7 @@ import { useProfile } from './useProfile'
 export function AccountMenu() {
   const { user } = useAuth()
   const { data: profile } = useProfile()
+  const { data: isAdmin } = useIsAdmin()
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -71,6 +73,11 @@ export function AccountMenu() {
             <p className={styles.code}>
               รหัสเพื่อน <strong>{profile.friend_code}</strong>
             </p>
+          )}
+          {isAdmin && (
+            <Link to="/admin" className={styles.menuLink} onClick={() => setIsOpen(false)}>
+              หน้าแอดมิน
+            </Link>
           )}
           <Link to="/account" className={styles.menuLink} onClick={() => setIsOpen(false)}>
             บัญชีและข้อมูลส่วนตัว

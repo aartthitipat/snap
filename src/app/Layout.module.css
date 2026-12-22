@@ -84,6 +84,7 @@
   cursor: pointer;
 }
 
+.iconButton[aria-current='page'],
 .iconButton[aria-pressed='true'] {
   border-color: var(--color-accent);
   background: var(--color-accent-soft);

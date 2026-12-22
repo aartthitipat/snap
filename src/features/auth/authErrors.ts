@@ -12,6 +12,7 @@ const messagesByCode: Record<string, string> = {
   session_not_found: 'หมดเวลาเข้าสู่ระบบ เข้าสู่ระบบใหม่อีกครั้ง',
   signup_disabled: 'ตอนนี้ปิดรับสมัครชั่วคราว',
   email_address_invalid: 'อีเมลนี้ใช้สมัครไม่ได้',
+  user_banned: 'บัญชีนี้ถูกระงับการใช้งาน ติดต่อผู้ดูแล SnapCard',
   access_denied: 'ยกเลิกการเข้าสู่ระบบแล้ว ลองใหม่ได้เลย',
 }
 

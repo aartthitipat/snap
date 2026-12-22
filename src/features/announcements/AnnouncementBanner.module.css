@@ -1,0 +1,48 @@
+.wrap {
+  margin-top: 12px;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  min-height: 56px;
+  border-radius: 14px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  animation: fade-up 0.3s var(--ease-out) both;
+}
+
+.banner[data-tone='warning'] {
+  background: var(--color-sun-soft);
+  color: var(--color-sun-ink);
+}
+
+.banner svg {
+  flex: none;
+}
+
+.banner p {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.banner button {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.banner button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
