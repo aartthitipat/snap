@@ -22,6 +22,7 @@
 
 .stage {
   position: relative;
+  overflow-y: clip;
   min-height: 100%;
   width: min(1120px, calc(100% - 2 * var(--pad)));
   margin-inline: auto;
