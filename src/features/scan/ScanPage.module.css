@@ -212,18 +212,30 @@ p.problems {
 
 .cardItem {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.cardItem[data-unsure='true'] {
+  border-color: var(--color-sun-ink);
+  background: var(--color-sun-soft);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .cardNumber {
   flex: none;
   width: 28px;
   height: 28px;
-  margin-top: 10px;
+  margin-right: auto;
   border-radius: 8px;
   background: var(--color-surface-muted);
   color: var(--color-ink-muted);
@@ -233,19 +245,97 @@ p.problems {
   place-items: center;
 }
 
-.cardFields {
-  flex: 1;
-  min-width: 0;
+.side {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+}
+
+.side > span {
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 8px;
+}
+
+.side[data-side='front'] > span {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.side[data-side='back'] > span {
+  background: var(--color-good-soft);
+  color: var(--color-good-ink);
+}
+
+.side .input {
+  min-height: 40px;
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+
+.swap,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.swap:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.flag {
+  font-size: var(--fs-tiny);
+  font-weight: 600;
+  color: var(--color-sun-ink);
+}
+
+.check {
+  color: var(--color-sun-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: var(--fs-small);
+}
+
+.summary svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.summary p {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
-.cardFields .input {
-  min-height: 40px;
+.summary[data-guess='true'] {
+  background: var(--color-sun-soft);
+  color: var(--color-sun-ink);
 }
 
-.front {
+.side .front {
   font-weight: 600;
 }
 

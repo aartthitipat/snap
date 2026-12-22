@@ -1,25 +1,45 @@
-export type SplitMode = 'separator' | 'pairs'
+import { detectCards } from './detectSides'
+import { cleanLine, SEPARATOR } from './textTools'
+
+export type SplitMode = 'auto' | 'separator' | 'pairs'
 
 export type DraftCard = {
   front: string
   back: string
+  unsure?: boolean
+}
+
+export type SplitSummary = {
+  layout: string
+  front: string
+  flipped: number
+  isGuess: boolean
+}
+
+export type SplitResult = {
+  cards: DraftCard[]
+  skipped: string[]
+  summary: SplitSummary | null
 }
 
 export const MAX_CARD_TEXT = 1000
 export const MAX_CARDS_PER_SCAN = 500
 
-const SEPARATOR = /\s*(?:[–—=:→]|\s-\s|\t)\s*/
-const LIST_MARKER = /^\s*(?:[-•*·▪●○]|\d{1,3}[.)])\s+/
-
-export function cleanLine(line: string) {
-  return line.replace(LIST_MARKER, '').replace(/\s+/g, ' ').trim()
-}
-
 function clip(text: string) {
   return text.length > MAX_CARD_TEXT ? text.slice(0, MAX_CARD_TEXT) : text
 }
 
-export function splitLinesIntoCards(text: string, mode: SplitMode) {
+export function splitLinesIntoCards(text: string, mode: SplitMode): SplitResult {
+  if (mode === 'auto') {
+    const detected = detectCards(text)
+    if (!detected) return { cards: [], skipped: [], summary: null }
+    return {
+      ...detected,
+      cards: detected.cards
+        .slice(0, MAX_CARDS_PER_SCAN)
+        .map((card) => ({ ...card, front: clip(card.front), back: clip(card.back) })),
+    }
+  }
   const lines = text.split(/\r?\n/).map(cleanLine).filter(Boolean)
   const cards: DraftCard[] = []
   const skipped: string[] = []
@@ -45,22 +65,5 @@ export function splitLinesIntoCards(text: string, mode: SplitMode) {
     }
   }
 
-  return { cards: cards.slice(0, MAX_CARDS_PER_SCAN), skipped }
-}
-
-const THAI_CHAR = '\u0E00-\u0E7F'
-const SPACE_BETWEEN_THAI = new RegExp(`([${THAI_CHAR}]) (?=[${THAI_CHAR}])`, 'g')
-
-export function normalizeOcrText(text: string) {
-  return text
-    .split(/\r?\n/)
-    .map((line) =>
-      line
-        .replace(SPACE_BETWEEN_THAI, '$1')
-        .replace(/[ \t]+/g, ' ')
-        .trim(),
-    )
-    .filter((line, index, all) => line !== '' || (index > 0 && all[index - 1] !== ''))
-    .join('\n')
-    .trim()
+  return { cards: cards.slice(0, MAX_CARDS_PER_SCAN), skipped, summary: null }
 }

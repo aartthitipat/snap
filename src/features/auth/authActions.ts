@@ -1,9 +1,9 @@
-import { safeNextPath } from '../../lib/safePath'
+import { DEFAULT_AFTER_LOGIN, safeNextPath } from '../../lib/safePath'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { queryClient } from '../../lib/queryClient'
 import { supabase } from '../../lib/supabase'
 
-const AFTER_LOGIN_PATH = '/scan'
+const AFTER_LOGIN_PATH = DEFAULT_AFTER_LOGIN
 const RESET_PASSWORD_PATH = '/reset-password'
 
 function requireClient(): SupabaseClient {

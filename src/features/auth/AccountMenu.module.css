@@ -57,6 +57,13 @@
 }
 
 .menuLink {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
   display: flex;
   align-items: center;
   min-height: 44px;

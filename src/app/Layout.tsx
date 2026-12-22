@@ -2,6 +2,8 @@ import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { Credit } from '../components/Credit'
 import { Icon } from '../components/Icon'
 import { Logo } from '../components/Logo'
+import { openTutorial } from '../features/onboarding/onboardingStore'
+import { TutorialDialog } from '../features/onboarding/TutorialDialog'
 import { AccountMenu } from '../features/auth/AccountMenu'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { usePreferences } from '../lib/preferences'
@@ -27,7 +29,9 @@ export function Layout() {
           <nav aria-label="เมนูหลัก" className={styles.nav}>
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={styles.navLink}>
-                {item.label}
+                <Icon name={item.icon} size={22} />
+                <span className={styles.longLabel}>{item.label}</span>
+                <span className={styles.shortLabel}>{item.shortLabel}</span>
               </NavLink>
             ))}
           </nav>
@@ -50,6 +54,14 @@ export function Layout() {
             >
               <Icon name={isDark ? 'sun' : 'moon'} />
             </button>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.help}`}
+              aria-label="ดูวิธีใช้"
+              onClick={openTutorial}
+            >
+              <Icon name="help" />
+            </button>
             <AccountMenu />
           </div>
         </div>
@@ -65,6 +77,7 @@ export function Layout() {
         </div>
       </main>
       <Credit />
+      <TutorialDialog />
     </>
   )
 }

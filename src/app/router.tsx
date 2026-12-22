@@ -25,7 +25,13 @@ export const routes = [
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Navigate to="/scan" replace /> },
+      { index: true, element: <Navigate to="/dashboard" replace /> },
+      {
+        path: 'dashboard',
+        lazy: async () => ({
+          Component: (await import('../features/dashboard/DashboardPage')).DashboardPage,
+        }),
+      },
       {
         path: 'scan',
         lazy: async () => ({ Component: (await import('../features/scan/ScanPage')).ScanPage }),

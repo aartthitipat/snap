@@ -8,6 +8,7 @@ export const studyKeys = {
   set: (deckId: string) => ['study', 'set', deckId] as const,
   due: ['study', 'due'] as const,
   stats: ['study', 'stats'] as const,
+  dashboard: ['study', 'dashboard'] as const,
 }
 
 export function useStudySet(deckId: string | undefined) {

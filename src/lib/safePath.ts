@@ -1,4 +1,4 @@
-export const DEFAULT_AFTER_LOGIN = '/scan'
+export const DEFAULT_AFTER_LOGIN = '/dashboard'
 
 const MAX_PATH_LENGTH = 300
 const SAFE_PATH = /^\/(?![/\\])[A-Za-z0-9\-._~/?=&%]*$/

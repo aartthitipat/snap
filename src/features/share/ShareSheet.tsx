@@ -21,7 +21,7 @@ export function ShareSheet({ deckId, deckTitle, label = 'แชร์', variant 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [role, setRole] = useState<ShareRole>('viewer')
-  const [friendsOnly, setFriendsOnly] = useState(true)
+  const [friendsOnly, setFriendsOnly] = useState(false)
   const [created, setCreated] = useState<{ url: string; expiresAt: string; role: ShareRole } | null>(null)
   const { create } = useInviteActions(deckId)
 
@@ -98,7 +98,7 @@ export function ShareSheet({ deckId, deckTitle, label = 'แชร์', variant 
                   <CopyButton text={created.url} label="คัดลอกลิงก์" />
                   {'share' in navigator && (
                     <button type="button" className="button" onClick={() => void nativeShare()}>
-                      ส่งให้เพื่อน…
+                      ส่งต่อ…
                     </button>
                   )}
                 </div>
@@ -137,8 +137,13 @@ export function ShareSheet({ deckId, deckTitle, label = 'แชร์', variant 
                   checked={friendsOnly}
                   onChange={(event) => setFriendsOnly(event.target.checked)}
                 />
-                เปิดได้เฉพาะเพื่อนของฉัน
+                จำกัดให้เปิดได้เฉพาะเพื่อนของฉัน
               </label>
+              <p className={styles.muted}>
+                {friendsOnly
+                  ? 'คนที่ยังไม่เป็นเพื่อนกับคุณจะเปิดลิงก์นี้ไม่ได้'
+                  : 'ไม่ต้องเป็นเพื่อนกันก็เปิดได้ ใครมีลิงก์ก็เข้าสู่ระบบแล้วเพิ่มชุดนี้ได้เลย'}
+              </p>
               <button
                 type="button"
                 className="button"

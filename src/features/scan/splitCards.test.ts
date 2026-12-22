@@ -1,4 +1,5 @@
-import { normalizeOcrText, splitLinesIntoCards } from './splitCards'
+import { splitLinesIntoCards } from './splitCards'
+import { normalizeOcrText } from './textTools'
 
 describe('splitLinesIntoCards with separators', () => {
   it('splits on dashes, colons and equals', () => {
@@ -60,5 +61,11 @@ describe('real Tesseract output', () => {
     expect(cards).toHaveLength(3)
     expect(cards[0]).toEqual({ front: 'ไมโทคอนเดรีย', back: 'สร้างพลังงาน ATP' })
     expect(skipped).toEqual(['ออร์แกเนลล์ในเซลล์'])
+  })
+})
+
+describe('normalizeOcrText clean-up', () => {
+  it('repairs Thai marks and drops lines that are only noise', () => {
+    expect(normalizeOcrText('-\nท\u0E4D\u0E32งาน\nน\u0E49\u0E49\u0E32')).toBe('ท\u0E33งาน\nน\u0E49\u0E33')
   })
 })

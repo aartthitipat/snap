@@ -28,7 +28,7 @@ type Feedback = { kind: 'error' | 'success'; text: string } | null
 const copyByMode = {
   login: {
     title: 'ยินดีต้อนรับกลับมา',
-    subtitle: 'เข้าสู่ระบบเพื่อทบทวนการ์ดและดูชุดที่เพื่อนแชร์มา',
+    subtitle: 'เข้าสู่ระบบเพื่อทบทวนการ์ดและดูชุดที่แชร์มาให้คุณ',
     submit: 'เข้าสู่ระบบ',
   },
   signup: {

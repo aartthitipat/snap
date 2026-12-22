@@ -66,7 +66,7 @@ export function LibraryPage() {
       <div className={styles.head}>
         <div>
           <h1 id="library-title">คลังการ์ด</h1>
-          <p className={styles.lead}>ชุดการ์ดของคุณและที่เพื่อนแชร์มา</p>
+          <p className={styles.lead}>ชุดการ์ดของคุณและชุดที่คนอื่นแชร์มา</p>
         </div>
         <Link className="button" data-variant="primary" to="/scan">
           + สร้างชุดใหม่จากรูป
@@ -101,7 +101,7 @@ export function LibraryPage() {
 
       {shared.length > 0 && (
         <section aria-labelledby="shared-title" className={styles.section}>
-          <h2 id="shared-title">เพื่อนแชร์มา ({shared.length})</h2>
+          <h2 id="shared-title">แชร์มาให้ฉัน ({shared.length})</h2>
           <DeckGrid decks={shared} />
         </section>
       )}

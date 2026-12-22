@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { signOut } from '../auth/authActions'
 import { useAuth } from '../auth/authContext'
 import { useProfile } from '../auth/useProfile'
+import { openIntro, openTutorial } from '../onboarding/onboardingStore'
 import styles from './AccountPage.module.css'
 import {
   CLOSE_ACCOUNT_PHRASE,
@@ -92,6 +93,19 @@ export function AccountPage() {
           </div>
         </dl>
         <p className={styles.muted}>เปลี่ยนชื่อได้ที่หน้าเพื่อน · เพื่อนเห็นแค่ชื่อของคุณ ไม่เห็นอีเมล</p>
+      </section>
+
+      <section className="card" aria-labelledby="help-title">
+        <h2 id="help-title">วิธีใช้</h2>
+        <p className={styles.muted}>เปิดดูใหม่ได้ทุกเมื่อ</p>
+        <div className={styles.row}>
+          <button type="button" className="button" onClick={openTutorial}>
+            ดูวิธีใช้อีกครั้ง
+          </button>
+          <button type="button" className="button" onClick={openIntro}>
+            เล่นหน้าเปิดเว็บ
+          </button>
+        </div>
       </section>
 
       <section className="card" aria-labelledby="export-title">

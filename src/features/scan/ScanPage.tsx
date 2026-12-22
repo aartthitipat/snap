@@ -8,12 +8,24 @@ import { useDeckMutations } from '../decks/useDecks'
 import { recognizeImage, type OcrProgress } from './ocr'
 import { prepareImage } from './prepareImage'
 import styles from './ScanPage.module.css'
-import { splitLinesIntoCards, type DraftCard, type SplitMode } from './splitCards'
+import { splitLinesIntoCards, type DraftCard, type SplitMode, type SplitSummary } from './splitCards'
 import { describeSaveError } from '../../lib/dbErrors'
 
 type Picked = { key: string; file: File; url: string }
 
 type ReadingState = { index: number; total: number; progress: OcrProgress } | null
+
+const splitModes: { value: SplitMode; label: string }[] = [
+  { value: 'auto', label: 'อัตโนมัติ (แนะนำ)' },
+  { value: 'separator', label: 'เครื่องหมาย – : =' },
+  { value: 'pairs', label: 'บรรทัดคู่ (หน้า / หลัง)' },
+]
+
+function suggestTitle(text: string, skipped: string[]) {
+  const firstLine = text.split('\n')[0]?.trim() ?? ''
+  if (firstLine && skipped.includes(firstLine)) return firstLine.slice(0, 80)
+  return `ชุดการ์ด ${new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`
+}
 
 export function ScanPage() {
   const inputId = useId()
@@ -27,9 +39,11 @@ export function ScanPage() {
   const [text, setText] = useState('')
   const [confidence, setConfidence] = useState<number | null>(null)
   const [unclearWords, setUnclearWords] = useState<string[]>([])
-  const [splitMode, setSplitMode] = useState<SplitMode>('separator')
+  const [splitMode, setSplitMode] = useState<SplitMode>('auto')
   const [cards, setCards] = useState<DraftCard[]>([])
   const [skipped, setSkipped] = useState<string[]>([])
+  const [summary, setSummary] = useState<SplitSummary | null>(null)
+  const [isHandEdited, setIsHandEdited] = useState(false)
   const [title, setTitle] = useState('')
   const [subject, setSubject] = useState('')
   const [saveError, setSaveError] = useState('')
@@ -59,6 +73,19 @@ export function ScanPage() {
     const result = splitLinesIntoCards(sourceText, mode)
     setCards(result.cards)
     setSkipped(result.skipped)
+    setSummary(result.summary)
+    setIsHandEdited(false)
+    return result
+  }
+
+  function changeText(value: string) {
+    setText(value)
+    if (!isHandEdited) splitNow(value, splitMode)
+  }
+
+  function editCards(change: (current: DraftCard[]) => DraftCard[]) {
+    setIsHandEdited(true)
+    setCards(change)
   }
 
   async function readImages() {
@@ -94,8 +121,8 @@ export function ScanPage() {
       confidences.length ? Math.round(confidences.reduce((a, b) => a + b, 0) / confidences.length) : null,
     )
     setUnclearWords(Array.from(unclear).slice(0, 12))
-    splitNow(combined, splitMode)
-    if (!title && combined) setTitle(combined.split('\n')[0]?.slice(0, 80) ?? '')
+    const result = splitNow(combined, splitMode)
+    if (!title && combined) setTitle(suggestTitle(combined, result.skipped))
   }
 
   function changeMode(event: ChangeEvent<HTMLInputElement>) {
@@ -104,16 +131,28 @@ export function ScanPage() {
     splitNow(text, mode)
   }
 
-  function updateCard(index: number, side: keyof DraftCard, value: string) {
-    setCards((current) => current.map((card, i) => (i === index ? { ...card, [side]: value } : card)))
+  function updateCard(index: number, side: 'front' | 'back', value: string) {
+    editCards((current) => current.map((card, i) => (i === index ? { ...card, [side]: value } : card)))
   }
 
   function removeCard(index: number) {
-    setCards((current) => current.filter((_, i) => i !== index))
+    editCards((current) => current.filter((_, i) => i !== index))
+  }
+
+  function swapCard(index: number) {
+    editCards((current) =>
+      current.map((card, i) => (i === index ? { front: card.back, back: card.front } : card)),
+    )
+  }
+
+  function confirmCard(index: number) {
+    editCards((current) =>
+      current.map((card, i) => (i === index ? { front: card.front, back: card.back } : card)),
+    )
   }
 
   function swapSides() {
-    setCards((current) => current.map((card) => ({ front: card.back, back: card.front })))
+    editCards((current) => current.map((card) => ({ front: card.back, back: card.front })))
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -129,6 +168,7 @@ export function ScanPage() {
     }
   }
 
+  const unsureCount = cards.filter((card) => card.unsure).length
   const isReading = reading !== null
   const readingPercent = reading ? Math.round(reading.progress.ratio * 100) : 0
 
@@ -214,12 +254,12 @@ export function ScanPage() {
             )}
           </div>
           <label className="field">
-            ตรวจและแก้ข้อความได้ที่นี่ (บรรทัดละ 1 การ์ด)
+            ตรวจ แก้ หรือวางข้อความได้ที่นี่ การ์ดจะขึ้นให้ทันที
             <textarea
               className={`input ${styles.textarea}`}
               value={text}
-              onChange={(event) => setText(event.target.value)}
-              placeholder={'ไมโทคอนเดรีย – สร้างพลังงาน ATP\nไรโบโซม – สังเคราะห์โปรตีน'}
+              onChange={(event) => changeText(event.target.value)}
+              placeholder={'ไมโทคอนเดรีย – สร้างพลังงาน ATP\napple แอปเปิล\nออสโมซิส คือ การแพร่ของน้ำ'}
               rows={12}
             />
           </label>
@@ -235,26 +275,18 @@ export function ScanPage() {
           )}
           <fieldset className={styles.modes}>
             <legend>แยกหน้า–หลังการ์ดด้วย</legend>
-            <label data-checked={splitMode === 'separator'}>
-              <input
-                type="radio"
-                name="mode"
-                value="separator"
-                checked={splitMode === 'separator'}
-                onChange={changeMode}
-              />
-              เครื่องหมาย – : =
-            </label>
-            <label data-checked={splitMode === 'pairs'}>
-              <input
-                type="radio"
-                name="mode"
-                value="pairs"
-                checked={splitMode === 'pairs'}
-                onChange={changeMode}
-              />
-              บรรทัดคู่ (หน้า / หลัง)
-            </label>
+            {splitModes.map((mode) => (
+              <label key={mode.value} data-checked={splitMode === mode.value}>
+                <input
+                  type="radio"
+                  name="mode"
+                  value={mode.value}
+                  checked={splitMode === mode.value}
+                  onChange={changeMode}
+                />
+                {mode.label}
+              </label>
+            ))}
           </fieldset>
           <button
             type="button"
@@ -262,7 +294,7 @@ export function ScanPage() {
             onClick={() => splitNow(text, splitMode)}
             disabled={!text.trim()}
           >
-            แยกเป็นการ์ดใหม่
+            {isHandEdited ? 'แยกใหม่ (ทับที่แก้ไว้)' : 'แยกเป็นการ์ดใหม่'}
           </button>
         </div>
 
@@ -272,9 +304,23 @@ export function ScanPage() {
               3. การ์ดที่ได้ <span className={styles.count}>({cards.length})</span>
             </h2>
             <button type="button" className="button" onClick={swapSides} disabled={cards.length === 0}>
-              สลับหน้า–หลัง
+              สลับทั้งชุด
             </button>
           </div>
+
+          {summary && cards.length > 0 && (
+            <div className={styles.summary} data-guess={summary.isGuess} role="status">
+              <Icon name={summary.isGuess ? 'eye' : 'sparkle'} size={20} />
+              <p>
+                <strong>{summary.isGuess ? 'ยังไม่แน่ใจ ช่วยดูให้หน่อย' : `ด้านหน้า = ${summary.front}`}</strong>
+                <span>
+                  {summary.layout}
+                  {summary.flipped > 0 && ` · สลับข้างให้แล้ว ${summary.flipped} ใบ`}
+                  {!summary.isGuess && unsureCount > 0 && ` · มี ${unsureCount} ใบที่ควรเช็ก`}
+                </span>
+              </p>
+            </div>
+          )}
           <label className="field">
             ชื่อชุดการ์ด
             <input
@@ -296,51 +342,67 @@ export function ScanPage() {
 
           {skipped.length > 0 && (
             <p className={styles.small}>
-              ข้าม {skipped.length} บรรทัดที่ไม่มีเครื่องหมายแยก เช่น “{skipped[0]}”
+              ไม่ได้ใส่เป็นการ์ด {skipped.length} บรรทัด เช่น “{skipped[0]}”
             </p>
           )}
 
           <ol className={styles.cardList}>
             {cards.map((card, index) => (
-              <li key={index} className={styles.cardItem}>
-                <span className={styles.cardNumber} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <div className={styles.cardFields}>
-                  <label>
-                    <span className="visually-hidden">ด้านหน้าการ์ดที่ {index + 1}</span>
-                    <input
-                      className={`input ${styles.front}`}
-                      value={card.front}
-                      maxLength={1000}
-                      onChange={(event) => updateCard(index, 'front', event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    <span className="visually-hidden">ด้านหลังการ์ดที่ {index + 1}</span>
-                    <input
-                      className="input"
-                      value={card.back}
-                      maxLength={1000}
-                      onChange={(event) => updateCard(index, 'back', event.target.value)}
-                    />
-                  </label>
+              <li key={index} className={styles.cardItem} data-unsure={card.unsure ?? false}>
+                <div className={styles.cardTop}>
+                  <span className={styles.cardNumber} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {card.unsure && (
+                    <>
+                      <span className={styles.flag}>ลองเช็ก</span>
+                      <button type="button" className={styles.check} onClick={() => confirmCard(index)}>
+                        ถูกแล้ว<span className="visually-hidden">การ์ดที่ {index + 1}</span>
+                      </button>
+                    </>
+                  )}
+                  <button type="button" className={styles.swap} onClick={() => swapCard(index)}>
+                    <Icon name="swap" size={18} />
+                    สลับ<span className="visually-hidden">หน้า–หลังการ์ดที่ {index + 1}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    aria-label={`ลบการ์ดที่ ${index + 1}`}
+                    onClick={() => removeCard(index)}
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className={styles.remove}
-                  aria-label={`ลบการ์ดที่ ${index + 1}`}
-                  onClick={() => removeCard(index)}
-                >
-                  ×
-                </button>
+                <label className={styles.side} data-side="front">
+                  <span>
+                    หน้า<span className="visually-hidden">การ์ดที่ {index + 1}</span>
+                  </span>
+                  <input
+                    className={`input ${styles.front}`}
+                    value={card.front}
+                    maxLength={1000}
+                    onChange={(event) => updateCard(index, 'front', event.target.value)}
+                  />
+                </label>
+                <label className={styles.side} data-side="back">
+                  <span>
+                    หลัง<span className="visually-hidden">การ์ดที่ {index + 1}</span>
+                  </span>
+                  <input
+                    className="input"
+                    value={card.back}
+                    maxLength={1000}
+                    onChange={(event) => updateCard(index, 'back', event.target.value)}
+                  />
+                </label>
               </li>
             ))}
           </ol>
           <button
             type="button"
             className="button"
-            onClick={() => setCards((current) => [...current, { front: '', back: '' }])}
+            onClick={() => editCards((current) => [...current, { front: '', back: '' }])}
           >
             + เพิ่มการ์ดเอง
           </button>

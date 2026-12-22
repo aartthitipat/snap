@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { openTutorial } from '../onboarding/onboardingStore'
 import { signOut } from './authActions'
 import { useAuth } from './authContext'
 import styles from './AccountMenu.module.css'
@@ -74,6 +75,16 @@ export function AccountMenu() {
           <Link to="/account" className={styles.menuLink} onClick={() => setIsOpen(false)}>
             บัญชีและข้อมูลส่วนตัว
           </Link>
+          <button
+            type="button"
+            className={styles.menuLink}
+            onClick={() => {
+              setIsOpen(false)
+              openTutorial()
+            }}
+          >
+            ดูวิธีใช้
+          </button>
           <button type="button" className="button" onClick={() => void handleSignOut()}>
             ออกจากระบบ
           </button>

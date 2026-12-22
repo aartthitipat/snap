@@ -28,16 +28,16 @@ export const friendRequestText: Record<FriendRequestResult, string> = {
 
 export const inviteProblemText: Record<InviteProblem, string> = {
   not_found: 'ไม่พบลิงก์นี้ ลิงก์อาจพิมพ์ผิด หรือถูกลบไปแล้ว',
-  revoked: 'เจ้าของยกเลิกลิงก์นี้แล้ว ขอลิงก์ใหม่จากเพื่อนนะ',
-  expired: 'ลิงก์นี้หมดอายุแล้ว ขอลิงก์ใหม่จากเพื่อนนะ',
+  revoked: 'เจ้าของยกเลิกลิงก์นี้แล้ว ขอลิงก์ใหม่จากคนที่ส่งมานะ',
+  expired: 'ลิงก์นี้หมดอายุแล้ว ขอลิงก์ใหม่จากคนที่ส่งมานะ',
   used_up: 'ลิงก์นี้ถูกใช้ครบจำนวนแล้ว',
-  friends_only: 'ลิงก์นี้เปิดได้เฉพาะเพื่อนของเจ้าของชุด เพิ่มเพื่อนกันก่อนแล้วลองใหม่',
+  friends_only: 'ลิงก์นี้เปิดได้เฉพาะเพื่อนของเจ้าของชุด ขอให้เขาสร้างลิงก์ใหม่แบบทุกคนเปิดได้ หรือเพิ่มเพื่อนกันก่อน',
 }
 
 export function acceptResultText(result: AcceptResult['result']) {
   if (result === 'joined') return 'เรียบร้อย!'
   if (result === 'already_member') return 'คุณมีสิทธิ์ในชุดนี้อยู่แล้ว'
-  if (result === 'own_invite') return 'นี่คือลิงก์ของคุณเอง ส่งให้เพื่อนเปิดได้เลย'
+  if (result === 'own_invite') return 'นี่คือลิงก์ของคุณเอง ส่งให้คนอื่นเปิดได้เลย'
   if (result === 'rate_limited') return 'เปิดลิงก์บ่อยเกินไป รอสักครู่แล้วลองใหม่'
   return inviteProblemText[result]
 }

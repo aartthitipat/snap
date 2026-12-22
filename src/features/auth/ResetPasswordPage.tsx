@@ -23,7 +23,7 @@ export function ResetPasswordPage() {
     setError('')
     try {
       await updatePassword(parsed.data.password)
-      navigate('/scan', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (caught) {
       setError(translateAuthError(caught))
     } finally {

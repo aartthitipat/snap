@@ -105,7 +105,7 @@ export function ShareDeckPage() {
         <form className={`card ${styles.form}`} onSubmit={(event) => void createLink(event)}>
           <h2>สร้างลิงก์ใหม่</h2>
           <fieldset className={styles.roles}>
-            <legend>เพื่อนที่เปิดลิงก์จะทำอะไรได้</legend>
+            <legend>คนที่เปิดลิงก์ทำอะไรได้</legend>
             {roles.map((item) => (
               <label
                 key={item}
@@ -150,9 +150,10 @@ export function ShareDeckPage() {
             </label>
           </div>
           <label className={styles.check}>
-            <input type="checkbox" name="friendsOnly" defaultChecked />
-            เปิดได้เฉพาะคนที่เป็นเพื่อนกับฉัน
+            <input type="checkbox" name="friendsOnly" />
+            จำกัดให้เปิดได้เฉพาะเพื่อนของฉัน
           </label>
+          <p className={styles.muted}>ถ้าไม่ติ๊ก ใครมีลิงก์ก็เปิดได้โดยไม่ต้องเป็นเพื่อนกัน อยากจำกัดคนให้ตั้ง “ใช้ได้สูงสุด”</p>
           <button
             type="submit"
             className="button"

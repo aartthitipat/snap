@@ -1,5 +1,6 @@
 import { createWorker, type Worker } from 'tesseract.js'
-import { normalizeOcrText } from './splitCards'
+import { textFromLayout, type LayoutLine, type LayoutWord } from './layoutText'
+import { normalizeOcrText } from './textTools'
 
 const LOW_CONFIDENCE = 60
 const ASSET_ROOT = '/tesseract'
@@ -40,18 +41,18 @@ function getWorker() {
   return workerPromise
 }
 
-type RecognizedWord = { text: string; confidence: number }
+type RecognizedWord = LayoutWord & { confidence: number }
 
-function collectWords(blocks: unknown): RecognizedWord[] {
-  const words: RecognizedWord[] = []
+function collectLines(blocks: unknown): (LayoutLine & { words: RecognizedWord[] })[] {
+  const lines: { words: RecognizedWord[] }[] = []
   for (const block of (blocks as { paragraphs?: unknown[] }[] | null) ?? []) {
     for (const paragraph of (block.paragraphs as { lines?: unknown[] }[] | undefined) ?? []) {
       for (const line of (paragraph.lines as { words?: RecognizedWord[] }[] | undefined) ?? []) {
-        words.push(...(line.words ?? []))
+        lines.push({ words: line.words ?? [] })
       }
     }
   }
-  return words
+  return lines
 }
 
 export async function recognizeImage(
@@ -62,11 +63,13 @@ export async function recognizeImage(
   try {
     const worker = await getWorker()
     const { data } = await worker.recognize(image, {}, { text: true, blocks: true })
-    const unclearWords = collectWords(data.blocks)
+    const lines = collectLines(data.blocks)
+    const unclearWords = lines
+      .flatMap((line) => line.words)
       .filter((word) => word.confidence < LOW_CONFIDENCE && word.text.trim().length > 1)
       .map((word) => normalizeOcrText(word.text))
     return {
-      text: normalizeOcrText(data.text),
+      text: textFromLayout(lines) ?? normalizeOcrText(data.text),
       confidence: Math.round(data.confidence),
       unclearWords: Array.from(new Set(unclearWords)).slice(0, 12),
     }
